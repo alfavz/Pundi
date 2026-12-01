@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kebijakan Privasi — Pundi</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #faf8f4;
+      color: #1c1f1d;
+      line-height: 1.65;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 36px 20px 60px; }
+    .card {
+      background: #fff;
+      border: 1px solid #e0dcd3;
+      border-radius: 18px;
+      padding: 28px;
+    }
+    a { color: #2d6a4f; }
+    h1 { margin-top: 0; }
+    h2 { margin-top: 24px; font-size: 18px; }
+    code { background: #f0ece2; padding: 2px 6px; border-radius: 6px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="./">&larr; Kembali ke Beranda Pundi</a></p>
+    <div class="card">
+      <h1>Kebijakan Privasi Pundi (Privacy Policy)</h1>
+      <p>Terakhir diperbarui: 2 Desember 2026</p>
+      <p>
+        Pundi adalah aplikasi pencatat tabungan/celengan pribadi untuk Android dan Windows yang dirancang dengan pendekatan lokal (<em>offline-first</em>). Kebijakan privasi ini menjelaskan data apa saja yang diakses dan bagaimana cara kerjanya.
+      </p>
+
+      <h2>1. Penyimpanan Data Lokal</h2>
+      <p>
+        Semua data celengan, nominal, catatan transaksi, pengingat, dan foto target disimpan secara lokal di perangkat Anda (SQLite di Android atau folder konfigurasi lokal pengguna di Windows). Developer tidak mengoperasikan server backend untuk mengumpulkan, menyimpan, atau membaca data tabungan Anda.
+      </p>
+
+      <h2>2. Sinkronisasi Google Drive (Opsional)</h2>
+      <p>
+        Jika Anda memilih menghubungkan akun Google melalui fitur <strong>Hubungkan Google Drive</strong>, Pundi hanya meminta satu ruang lingkup izin:
+      </p>
+      <p><code>https://www.googleapis.com/auth/drive.appdata</code></p>
+      <p>
+        Ruang lingkup ini hanya memberi akses baca dan tulis pada folder tersembunyi khusus milik aplikasi Pundi (<code>appDataFolder</code>) di Google Drive milik Anda sendiri untuk menyimpan berkas sinkronisasi (<code>pundi-sync.json</code> dan gambar target <code>img_*.jpg</code>). Pundi tidak meminta akses ke file, foto, atau dokumen pribadi lain di Google Drive Anda.
+      </p>
+
+      <h2>3. Tanpa Pelacakan &amp; Tanpa Pihak Ketiga</h2>
+      <p>
+        Pundi tidak menggunakan layanan analitik, iklan, pelacakan pengguna, maupun menjual atau membagikan data Anda ke pihak ketiga mana pun. Token akses Google Drive disimpan secara lokal pada perangkat (dikelola oleh Google Play Services di Android, atau terenkripsi Windows DPAPI di Desktop).
+      </p>
+
+      <h2>4. Menghapus Data &amp; Mencabut Izin</h2>
+      <ul>
+        <li>Anda dapat memutuskan sambungan Google Drive kapan saja melalui menu <strong>Pengaturan</strong> di dalam aplikasi.</li>
+        <li>Anda dapat mencabut akses Pundi kapan saja lewat halaman pengaturan keamanan akun Google Anda (<strong>Third-party apps &amp; services</strong>).</li>
+        <li>Menghapus aplikasi atau folder data lokal akan menghapus seluruh data lokal dari perangkat tersebut.</li>
+      </ul>
+
+      <h2>5. Kontak</h2>
+      <p>
+        Jika ada pertanyaan mengenai kebijakan privasi ini, silakan hubungi developer melalui email
+        <a href="mailto:rihanhacker6@gmail.com">rihanhacker6@gmail.com</a> atau repository
+        <a href="https://github.com/alfavz/pundi">github.com/alfavz/pundi</a>.
+      </p>
+    </div>
+  </div>
+</body>
+</html>

@@ -13,10 +13,11 @@ local.properties
 .idea/
 *.iml
 
-# Artefak binary (rilis lewat GitHub Releases / Actions)
+# Artefak binary & file export lokal (rilis lewat GitHub Releases / Actions)
 *.apk
 *.aab
 *.exe
+pundi-logo-512.png
 
 # File sistem
 .DS_Store

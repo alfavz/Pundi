@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pundi — Catatan Celengan Pribadi</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --surface-alt: #f6f3ec;
+      --text: #1c1f1d;
+      --muted: #5f6660;
+      --outline: #e0dcd3;
+      --sage: #2d6a4f;
+      --sage-soft: #e3efe8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 36px 20px 60px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
+    .brand img { width: 52px; height: 52px; border-radius: 14px; }
+    .brand-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 13px; color: var(--muted); }
+    nav { display: flex; gap: 16px; font-size: 14px; font-weight: 600; }
+    nav a { color: var(--sage); text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.2; }
+    .lead { color: var(--muted); margin: 0 0 22px; font-size: 16px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--sage); color: #fff; }
+    .btn-outline { background: var(--surface-alt); color: var(--text); border: 1px solid var(--outline); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .scope-box {
+      background: var(--sage-soft);
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-size: 14px;
+    }
+    .scope-box code {
+      background: rgba(0, 0, 0, 0.06);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    footer {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid var(--outline);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    footer a { color: var(--sage); text-decoration: none; margin-right: 16px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./">
+        <img src="./logo.png" alt="Logo Pundi" />
+        <div>
+          <div class="brand-title">Pundi</div>
+          <div class="brand-sub">Catatan Celengan Pribadi (Android &amp; Windows)</div>
+        </div>
+      </a>
+      <nav>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Service</a>
+        <a href="https://github.com/alfavz/pundi">GitHub</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Catat Target Tabungan dengan Rapi, Tetap Jalan Offline</h1>
+      <p class="lead">
+        Pundi membantu kamu mencatat target tabungan, setoran, penarikan, kalender aktivitas, pengingat menabung, dan laporan PDF di Android maupun Windows Desktop.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/alfavz/pundi/releases/tag/v1.0.0">Unduh Pundi v1.0.0 (.apk &amp; .exe)</a>
+        <a class="btn btn-outline" href="https://github.com/alfavz/pundi">Lihat Source Code di GitHub</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Lokal &amp; Pribadi</h2>
+        <p>Semua data disimpan langsung di perangkat kamu terlebih dahulu (SQLite di Android dan file lokal terenkripsi token DPAPI di Windows).</p>
+      </div>
+      <div class="card">
+        <h2>Lintas Perangkat</h2>
+        <p>Sinkronkan celengan, riwayat transaksi, pengingat, serta foto target terkompresi antara HP Android dan Windows Desktop.</p>
+      </div>
+      <div class="card">
+        <h2>Laporan &amp; Cadangan</h2>
+        <p>Ekspor ringkasan tabungan ke PDF kapan saja atau simpan cadangan manual dalam format JSON.</p>
+      </div>
+    </section>
+
+    <section class="scope-box">
+      <strong>Penggunaan Google Drive API (Opsional):</strong>
+      Jika kamu mengaktifkan sinkronisasi Google Drive, Pundi hanya meminta izin
+      <code>https://www.googleapis.com/auth/drive.appdata</code>. Izin ini terbatas hanya pada folder tersembunyi khusus aplikasi (<code>appDataFolder</code>) untuk menyimpan file sinkronisasi Pundi dan tidak dapat mengakses file lain di Google Drive kamu.
+    </section>
+
+    <footer>
+      <div>
+        <a href="./privacy.html">Kebijakan Privasi (Privacy Policy)</a>
+        <a href="./terms.html">Ketentuan Layanan (Terms of Service)</a>
+        <a href="https://github.com/alfavz/pundi">Repository</a>
+      </div>
+      <div>Kontak: rihanhacker6@gmail.com</div>
+    </footer>
+  </div>
+</body>
+</html>
