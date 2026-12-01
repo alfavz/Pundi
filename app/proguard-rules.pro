@@ -1,0 +1,7 @@
+-keep class id.pundi.app.MainActivity { *; }
+-keep class id.pundi.app.reminder.ReminderAlarmReceiver { *; }
+-keep class id.pundi.app.reminder.BootCompletedReceiver { *; }
+-keep class androidx.core.content.FileProvider { *; }
+-keepattributes *Annotation*
+-dontwarn javax.annotation.**
+-dontwarn com.google.android.gms.**

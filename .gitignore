@@ -1,0 +1,23 @@
+# Rahasia & kredensial lokal
+client_secret*.json
+*.keystore
+*.jks
+local.properties
+.env
+.env.*
+
+# Cache build & IDE
+.gradle/
+.kotlin/
+**/build/
+.idea/
+*.iml
+
+# Artefak binary (rilis lewat GitHub Releases / Actions)
+*.apk
+*.aab
+*.exe
+
+# File sistem
+.DS_Store
+Thumbs.db
