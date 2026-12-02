@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="5yp548XMKeBPd5sDp8uF2RZapd4royerPZ9Sm9D95ms" />
-  <title>Pundi — Catatan Celengan Pribadi</title>
+  <title>Pundi-app — Personal Savings &amp; Piggy Bank Tracker</title>
   <link rel="icon" type="image/png" href="./logo.png" />
   <style>
     :root {
@@ -25,7 +25,7 @@
       color: var(--text);
       line-height: 1.6;
     }
-    .wrap { max-width: 860px; margin: 0 auto; padding: 36px 20px 60px; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 36px 20px 60px; }
     header {
       display: flex;
       align-items: center;
@@ -41,14 +41,15 @@
     nav { display: flex; gap: 16px; font-size: 14px; font-weight: 600; }
     nav a { color: var(--sage); text-decoration: none; }
     nav a:hover { text-decoration: underline; }
-    .hero {
+    .hero, .section-card {
       background: var(--surface);
       border: 1px solid var(--outline);
       border-radius: 20px;
       padding: 28px;
       margin-bottom: 24px;
     }
-    h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.2; }
+    h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.25; }
+    h2 { margin: 0 0 10px; font-size: 19px; }
     .lead { color: var(--muted); margin: 0 0 22px; font-size: 16px; }
     .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
     .btn {
@@ -73,13 +74,14 @@
       border-radius: 16px;
       padding: 20px;
     }
-    .card h2 { margin: 0 0 8px; font-size: 17px; }
+    .card h3 { margin: 0 0 8px; font-size: 17px; }
     .card p { margin: 0; color: var(--muted); font-size: 14px; }
     .scope-box {
       background: var(--sage-soft);
       border-radius: 14px;
-      padding: 18px 20px;
+      padding: 20px 22px;
       font-size: 14px;
+      margin-bottom: 24px;
     }
     .scope-box code {
       background: rgba(0, 0, 0, 0.06);
@@ -87,6 +89,8 @@
       border-radius: 6px;
       font-size: 13px;
     }
+    ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); }
+    li { margin-bottom: 6px; }
     footer {
       margin-top: 36px;
       padding-top: 20px;
@@ -104,59 +108,83 @@
 <body>
   <div class="wrap">
     <header>
-      <a class="brand" href="./">
-        <img src="./logo.png" alt="Logo Pundi" />
+      <a class="brand" href="https://alfavz.github.io/pundi/">
+        <img src="./logo.png" alt="Pundi-app Logo" />
         <div>
-          <div class="brand-title">Pundi</div>
-          <div class="brand-sub">Catatan Celengan Pribadi (Android &amp; Windows)</div>
+          <div class="brand-title">Pundi-app</div>
+          <div class="brand-sub">Personal Savings &amp; Piggy Bank Tracker (Android &amp; Windows)</div>
         </div>
       </a>
       <nav>
-        <a href="./privacy.html">Privacy Policy</a>
-        <a href="./terms.html">Terms of Service</a>
-        <a href="https://github.com/alfavz/pundi">GitHub</a>
+        <a href="https://alfavz.github.io/pundi/privacy.html">Privacy Policy</a>
+        <a href="https://alfavz.github.io/pundi/terms.html">Terms of Service</a>
+        <a href="https://github.com/alfavz/pundi">GitHub Source</a>
       </nav>
     </header>
 
-    <section class="hero">
-      <h1>Catat Target Tabungan dengan Rapi, Tetap Jalan Offline</h1>
-      <p class="lead">
-        Pundi membantu kamu mencatat target tabungan, setoran, penarikan, kalender aktivitas, pengingat menabung, dan laporan PDF di Android maupun Windows Desktop.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/alfavz/pundi/releases/tag/v1.0.0">Unduh Pundi v1.0.0 (.apk &amp; .exe)</a>
-        <a class="btn btn-outline" href="https://github.com/alfavz/pundi">Lihat Source Code di GitHub</a>
-      </div>
-    </section>
+    <main>
+      <section class="hero">
+        <h1>Pundi-app: Simple Personal Savings &amp; Goal Tracker</h1>
+        <p class="lead">
+          Pundi-app is a free, open-source personal savings and piggy-bank tracking application built for Android and Windows Desktop. Users can create savings goals, log deposits and withdrawals, estimate target completion dates, monitor monthly activity on a calendar, schedule savings reminders, and export PDF reports without creating any account.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/alfavz/pundi/releases/tag/v1.0.0">Download Pundi-app v1.0.0 (.apk &amp; .exe)</a>
+          <a class="btn btn-outline" href="https://github.com/alfavz/pundi">View Open-Source Code on GitHub</a>
+        </div>
+      </section>
 
-    <section class="grid">
-      <div class="card">
-        <h2>Lokal &amp; Pribadi</h2>
-        <p>Semua data disimpan langsung di perangkat kamu terlebih dahulu (SQLite di Android dan file lokal terenkripsi token DPAPI di Windows).</p>
-      </div>
-      <div class="card">
-        <h2>Lintas Perangkat</h2>
-        <p>Sinkronkan celengan, riwayat transaksi, pengingat, serta foto target terkompresi antara HP Android dan Windows Desktop.</p>
-      </div>
-      <div class="card">
-        <h2>Laporan &amp; Cadangan</h2>
-        <p>Ekspor ringkasan tabungan ke PDF kapan saja atau simpan cadangan manual dalam format JSON.</p>
-      </div>
-    </section>
+      <section class="section-card">
+        <h2>Purpose &amp; Core Functionality of Pundi-app</h2>
+        <p style="margin:0;color:var(--muted);">
+          Pundi-app helps individuals build consistent saving habits across mobile and desktop devices with zero external backend server. No registration or sign-in is required to view this website or use Pundi-app offline.
+        </p>
+        <ul>
+          <li><strong>Savings Goal Tracking:</strong> Set target amounts, planned deposit frequency (daily, weekly, or monthly), custom icons, and optional compressed goal photos.</li>
+          <li><strong>Deposits, Withdrawals &amp; Calendar:</strong> Record daily savings transactions, view remaining balances, and review monthly saving progress in a clean calendar layout.</li>
+          <li><strong>Savings Reminders &amp; Reports:</strong> Configure recurring local reminders, export printable A4 PDF summaries, and create manual JSON backups anytime.</li>
+        </ul>
+      </section>
 
-    <section class="scope-box">
-      <strong>Penggunaan Google Drive API (Opsional):</strong>
-      Jika kamu mengaktifkan sinkronisasi Google Drive, Pundi hanya meminta izin
-      <code>https://www.googleapis.com/auth/drive.appdata</code>. Izin ini terbatas hanya pada folder tersembunyi khusus aplikasi (<code>appDataFolder</code>) untuk menyimpan file sinkronisasi Pundi dan tidak dapat mengakses file lain di Google Drive kamu.
-    </section>
+      <section class="grid">
+        <div class="card">
+          <h3>Offline-First Local Storage</h3>
+          <p>All Pundi-app savings goals, transactions, and reminders are stored directly on the user's device first (SQLite on Android and local JSON storage on Windows).</p>
+        </div>
+        <div class="card">
+          <h3>Cross-Device Sync</h3>
+          <p>When enabled by the user, Pundi-app synchronizes goals, transactions, reminders, and compressed goal images across Android and Windows using hash comparison so unchanged sessions perform zero uploads.</p>
+        </div>
+        <div class="card">
+          <h3>Transparent &amp; Private</h3>
+          <p>Pundi-app contains no ads, no analytics trackers, and no developer-operated database server. Read the complete <a href="https://alfavz.github.io/pundi/privacy.html">Pundi-app Privacy Policy</a>.</p>
+        </div>
+      </section>
+
+      <section class="scope-box">
+        <strong>How Pundi-app Uses Google Drive API (Optional Sync):</strong>
+        <p style="margin:8px 0 0;">
+          Signing in with Google is strictly optional in Pundi-app. If a user chooses to connect Google Drive to synchronize their savings records between their Android phone and Windows PC, Pundi-app requests only a single non-sensitive scope:
+          <code>https://www.googleapis.com/auth/drive.appdata</code>.
+          This restricts Pundi-app strictly to its own hidden application-specific folder (<code>appDataFolder</code>) to store the user's sync file (<code>pundi-sync.json</code>) and compressed goal images (<code>img_*.jpg</code>). Pundi-app cannot view, read, modify, or delete any personal files or folders outside <code>appDataFolder</code>.
+        </p>
+      </section>
+
+      <section class="section-card">
+        <h2>Ringkasan Singkat (Bahasa Indonesia)</h2>
+        <p style="margin:0;color:var(--muted);">
+          Pundi-app adalah aplikasi pencatat celengan pribadi gratis dan open-source untuk Android dan Windows. Semua catatan tabungan tersimpan lokal terlebih dahulu tanpa akun atau server pihak ketiga. Jika pengguna memilih mengaktifkan sinkronisasi Google Drive, Pundi-app hanya memakai izin <code>drive.appdata</code> khusus folder aplikasi tersembunyi untuk menyelaraskan catatan antar HP dan laptop.
+        </p>
+      </section>
+    </main>
 
     <footer>
       <div>
-        <a href="./privacy.html">Kebijakan Privasi (Privacy Policy)</a>
-        <a href="./terms.html">Ketentuan Layanan (Terms of Service)</a>
-        <a href="https://github.com/alfavz/pundi">Repository</a>
+        <a href="https://alfavz.github.io/pundi/privacy.html">Privacy Policy</a>
+        <a href="https://alfavz.github.io/pundi/terms.html">Terms of Service</a>
+        <a href="https://github.com/alfavz/pundi">GitHub Repository</a>
       </div>
-      <div>Kontak: rihanhacker6@gmail.com</div>
+      <div>Developer Contact: <a href="mailto:rihanhacker6@gmail.com" style="margin:0;">rihanhacker6@gmail.com</a></div>
     </footer>
   </div>
 </body>

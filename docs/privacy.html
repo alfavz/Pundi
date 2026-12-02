@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kebijakan Privasi — Pundi</title>
+  <title>Privacy Policy — Pundi-app</title>
   <link rel="icon" type="image/png" href="./logo.png" />
   <style>
     body {
@@ -13,61 +13,115 @@
       color: #1c1f1d;
       line-height: 1.65;
     }
-    .wrap { max-width: 780px; margin: 0 auto; padding: 36px 20px 60px; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 36px 20px 60px; }
     .card {
       background: #fff;
       border: 1px solid #e0dcd3;
       border-radius: 18px;
-      padding: 28px;
+      padding: 30px;
     }
     a { color: #2d6a4f; }
-    h1 { margin-top: 0; }
+    h1 { margin-top: 0; font-size: 26px; }
     h2 { margin-top: 24px; font-size: 18px; }
     code { background: #f0ece2; padding: 2px 6px; border-radius: 6px; font-size: 13px; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 6px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <p><a href="./">&larr; Kembali ke Beranda Pundi</a></p>
+    <p><a href="https://alfavz.github.io/pundi/">&larr; Back to Pundi-app Home Page</a></p>
     <div class="card">
-      <h1>Kebijakan Privasi Pundi (Privacy Policy)</h1>
-      <p>Terakhir diperbarui: 2 Desember 2026</p>
+      <h1>Privacy Policy for Pundi-app</h1>
+      <p><strong>Effective Date:</strong> December 2, 2026</p>
       <p>
-        Pundi adalah aplikasi pencatat tabungan/celengan pribadi untuk Android dan Windows yang dirancang dengan pendekatan lokal (<em>offline-first</em>). Kebijakan privasi ini menjelaskan data apa saja yang diakses dan bagaimana cara kerjanya.
+        This Privacy Policy explains how <strong>Pundi-app</strong> ("the App", developed and maintained by Muhammad Rihan Vareza, contactable at <a href="mailto:rihanhacker6@gmail.com">rihanhacker6@gmail.com</a>) handles user information across its Android and Windows Desktop applications and its informational website at <a href="https://alfavz.github.io/pundi/">https://alfavz.github.io/pundi/</a>.
       </p>
 
-      <h2>1. Penyimpanan Data Lokal</h2>
+      <h2>1. Offline-First Architecture &amp; Local Data Storage</h2>
       <p>
-        Semua data celengan, nominal, catatan transaksi, pengingat, dan foto target disimpan secara lokal di perangkat Anda (SQLite di Android atau folder konfigurasi lokal pengguna di Windows). Developer tidak mengoperasikan server backend untuk mengumpulkan, menyimpan, atau membaca data tabungan Anda.
+        Pundi-app is an offline-first personal savings goal tracker. When you use Pundi-app, the information you enter—such as savings goal names, target amounts, planned saving amounts, deposit and withdrawal transaction logs, optional transaction notes, scheduled reminders, theme/sort preferences, and optional target photos—is stored locally on your device:
+      </p>
+      <ul>
+        <li>On <strong>Android</strong>, records are stored locally in the app's private SQLite database, SharedPreferences, and internal app files directory.</li>
+        <li>On <strong>Windows Desktop</strong>, records are stored locally in the user's application configuration directory (<code>%AppData%\Pundi</code>).</li>
+      </ul>
+      <p>
+        The developer does not operate any remote server, cloud database, or backend API. Your financial savings notes never pass through any developer-owned server.
       </p>
 
-      <h2>2. Sinkronisasi Google Drive (Opsional)</h2>
+      <h2>2. Google User Data Accessed via Google Drive API (Optional)</h2>
       <p>
-        Jika Anda memilih menghubungkan akun Google melalui fitur <strong>Hubungkan Google Drive</strong>, Pundi hanya meminta satu ruang lingkup izin:
+        Pundi-app works completely offline without signing into Google. Connecting a Google account is strictly optional and only initiated when the user clicks <strong>Connect Google Drive</strong> inside Settings to synchronize their own savings records between their Android and Windows devices.
+      </p>
+      <p>
+        When you choose to connect Google Drive, Pundi-app requests permission for only one non-sensitive OAuth 2.0 scope:
       </p>
       <p><code>https://www.googleapis.com/auth/drive.appdata</code></p>
       <p>
-        Ruang lingkup ini hanya memberi akses baca dan tulis pada folder tersembunyi khusus milik aplikasi Pundi (<code>appDataFolder</code>) di Google Drive milik Anda sendiri untuk menyimpan berkas sinkronisasi (<code>pundi-sync.json</code> dan gambar target <code>img_*.jpg</code>). Pundi tidak meminta akses ke file, foto, atau dokumen pribadi lain di Google Drive Anda.
+        This scope grants Pundi-app access strictly to the hidden, application-specific <code>appDataFolder</code> inside your own Google Drive account. Specifically, Pundi-app accesses only:
       </p>
-
-      <h2>3. Tanpa Pelacakan &amp; Tanpa Pihak Ketiga</h2>
-      <p>
-        Pundi tidak menggunakan layanan analitik, iklan, pelacakan pengguna, maupun menjual atau membagikan data Anda ke pihak ketiga mana pun. Token akses Google Drive disimpan secara lokal pada perangkat (dikelola oleh Google Play Services di Android, atau terenkripsi Windows DPAPI di Desktop).
-      </p>
-
-      <h2>4. Menghapus Data &amp; Mencabut Izin</h2>
       <ul>
-        <li>Anda dapat memutuskan sambungan Google Drive kapan saja melalui menu <strong>Pengaturan</strong> di dalam aplikasi.</li>
-        <li>Anda dapat mencabut akses Pundi kapan saja lewat halaman pengaturan keamanan akun Google Anda (<strong>Third-party apps &amp; services</strong>).</li>
-        <li>Menghapus aplikasi atau folder data lokal akan menghapus seluruh data lokal dari perangkat tersebut.</li>
+        <li>The sync snapshot file created by Pundi-app (<code>pundi-sync.json</code>) containing your savings goals, transactions, and reminders.</li>
+        <li>Compressed target images created and uploaded by Pundi-app (<code>img_&lt;hash&gt;.jpg</code>).</li>
+      </ul>
+      <p>
+        Pundi-app <strong>does not</strong> access, read, list, modify, or delete any personal documents, photos, spreadsheets, or folders outside its own hidden <code>appDataFolder</code>, and does not request access to your email contents, contacts, or calendar.
+      </p>
+
+      <h2>3. How Google User Data Is Used</h2>
+      <p>
+        Google Drive <code>appDataFolder</code> data accessed through Pundi-app is used solely to provide user-initiated cross-device backup and synchronization between your Android and Windows installations of Pundi-app:
+      </p>
+      <ul>
+        <li>Comparing SHA-256 content metadata hashes so unchanged sessions perform zero unnecessary downloads or uploads.</li>
+        <li>Merging offline edits across your devices and restoring your savings goals, transactions, reminders, and target photos onto your linked devices.</li>
       </ul>
 
-      <h2>5. Kontak</h2>
+      <h2>4. Limited Use Disclosure (Google API Services User Data Policy)</h2>
       <p>
-        Jika ada pertanyaan mengenai kebijakan privasi ini, silakan hubungi developer melalui email
-        <a href="mailto:rihanhacker6@gmail.com">rihanhacker6@gmail.com</a> atau repository
-        <a href="https://github.com/alfavz/pundi">github.com/alfavz/pundi</a>.
+        Pundi-app's use and transfer to any other app of information received from Google APIs will adhere to the
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+        including the Limited Use requirements.
       </p>
+
+      <h2>5. Data Sharing, Third Parties, Advertising &amp; AI/ML</h2>
+      <ul>
+        <li><strong>No Third-Party Sharing:</strong> Pundi-app does not sell, rent, trade, or transfer your local data or Google Drive user data to any third parties, advertisers, data brokers, or analytics providers.</li>
+        <li><strong>No Ads or Telemetry:</strong> Pundi-app does not embed advertising SDKs, behavioral tracking, or crash telemetry collectors.</li>
+        <li><strong>No AI/ML Training:</strong> User data accessed from Google APIs or stored locally is never used to train generalized artificial intelligence or machine learning models.</li>
+      </ul>
+
+      <h2>6. Data Security &amp; Credential Protection</h2>
+      <ul>
+        <li>All communication with Google OAuth 2.0 and Google Drive REST v3 API endpoints occurs exclusively over encrypted HTTPS/TLS connections.</li>
+        <li>On Android, OAuth authorization tokens are handled through official Google Play Services Identity Authorization APIs.</li>
+        <li>On Windows Desktop, OAuth 2.0 uses Authorization Code Flow with PKCE, and stored refresh tokens are encrypted at rest using the Windows Data Protection API (DPAPI) tied to the local Windows user account.</li>
+      </ul>
+
+      <h2>7. Data Retention, Deletion &amp; Revoking Access</h2>
+      <p>
+        You remain in full control of your data at all times:
+      </p>
+      <ul>
+        <li><strong>Disconnect in App:</strong> You can disconnect Google Drive at any time from Settings inside Pundi-app, which clears sync metadata and local OAuth tokens while keeping your offline savings data intact.</li>
+        <li><strong>Revoke Google Account Permissions:</strong> You can revoke Pundi-app's access and clear authorized app data at any time through your Google Account settings at <a href="https://myaccount.google.com/permissions">https://myaccount.google.com/permissions</a> (or by managing hidden app data in Google Drive Settings).</li>
+        <li><strong>Delete Local Data:</strong> Uninstalling Pundi-app on Android or deleting the <code>%AppData%\Pundi</code> directory on Windows removes all locally stored records from that device.</li>
+      </ul>
+
+      <h2>8. Changes to This Privacy Policy</h2>
+      <p>
+        If future updates to Pundi-app change how data is processed, this Privacy Policy will be updated on this page along with a revised effective date.
+      </p>
+
+      <h2>9. Contact Information</h2>
+      <p>
+        If you have any questions, requests, or concerns regarding this Privacy Policy or how Pundi-app handles data, please contact the developer at:
+      </p>
+      <ul>
+        <li><strong>Developer Email:</strong> <a href="mailto:rihanhacker6@gmail.com">rihanhacker6@gmail.com</a></li>
+        <li><strong>Source Repository:</strong> <a href="https://github.com/alfavz/pundi">https://github.com/alfavz/pundi</a></li>
+      </ul>
     </div>
   </div>
 </body>
