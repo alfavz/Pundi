@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pundi — Live UI Preview (Mobile &amp; Desktop)</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --surface-variant: #f6f3ec;
+      --surface-alt: #f0ece2;
+      --text: #1c1f1d;
+      --text-muted: #5f6660;
+      --outline: #e0dcd3;
+      --sage: #2d6a4f;
+      --sage-hover: #245740;
+      --sage-soft: #e3efe8;
+      --on-sage-soft: #1b4332;
+      --terracotta: #b85c38;
+      --terracotta-soft: #f9ebe5;
+      --shadow: 0 2px 10px rgba(28, 31, 29, 0.06);
+      --canvas: #ede9df;
+    }
+
+    [data-theme="DARK"] {
+      --bg: #121513;
+      --surface: #1b1f1c;
+      --surface-variant: #222723;
+      --surface-alt: #282e29;
+      --text: #eceee9;
+      --text-muted: #a4aba5;
+      --outline: #2e352f;
+      --sage: #6cc497;
+      --sage-hover: #82d3a9;
+      --sage-soft: #1d3629;
+      --on-sage-soft: #c7ecd7;
+      --terracotta: #e38c69;
+      --terracotta-soft: #3a231c;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      --canvas: #0b0d0c;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--canvas);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--outline);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-left img { width: 28px; height: 28px; border-radius: 8px; }
+    .topbar-title { font-weight: 700; font-size: 14.5px; }
+    .badge-demo {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--on-sage-soft);
+    }
+    .topbar-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface-variant);
+      border: 1px solid var(--outline);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--sage); color: #fff; }
+    [data-theme="DARK"] .btn-primary { color: #0e1e15; }
+    .btn-tonal { background: var(--sage-soft); color: var(--on-sage-soft); }
+    .btn-outline { background: var(--surface); border-color: var(--outline); color: var(--text); }
+    .btn-danger { background: var(--terracotta-soft); color: var(--terracotta); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
+
+    .stage {
+      padding: 20px 14px 40px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* Desktop Windows Frame */
+    .desktop-frame {
+      width: 100%;
+      max-width: 1100px;
+      height: min(760px, calc(100vh - 96px));
+      min-height: 560px;
+      background: var(--bg);
+      border: 1px solid var(--outline);
+      border-radius: 16px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .win-titlebar {
+      height: 36px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--outline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .win-title { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text); }
+    .win-title img { width: 16px; height: 16px; border-radius: 4px; }
+    .win-dots { display: flex; gap: 8px; font-size: 11px; color: var(--text-muted); }
+
+    .desktop-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 224px 1fr;
+      overflow: hidden;
+    }
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--outline);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 2px 4px; }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--sage);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-name { font-size: 17px; font-weight: 800; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+    .nav-col { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 11px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+    }
+    .nav-btn:hover { background: var(--surface-variant); color: var(--text); }
+    .nav-btn.active { background: var(--sage-soft); color: var(--on-sage-soft); }
+
+    .sync-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--outline);
+      background: var(--surface-variant);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+    }
+    .dot-green { width: 8px; height: 8px; border-radius: 50%; background: #2d9d67; flex-shrink: 0; }
+
+    .desktop-main {
+      overflow-y: auto;
+      padding: 22px 24px 32px;
+    }
+
+    /* Mobile Android Frame */
+    .mobile-frame {
+      width: 100%;
+      max-width: 392px;
+      height: 760px;
+      background: var(--bg);
+      border: 8px solid #1e2320;
+      border-radius: 34px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .android-status {
+      height: 28px;
+      background: var(--surface);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .android-topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--outline);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .android-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 80px;
+    }
+    .android-fab {
+      position: absolute;
+      right: 16px;
+      bottom: 74px;
+      height: 46px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 0;
+      background: var(--sage);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13.5px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    [data-theme="DARK"] .android-fab { color: #0e1e15; }
+    .android-bottomnav {
+      height: 60px;
+      background: var(--surface);
+      border-top: 1px solid var(--outline);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      flex-shrink: 0;
+    }
+    .bnav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .bnav-btn.active { color: var(--sage); }
+
+    /* Shared App Views */
+    .view-stack { display: flex; flex-direction: column; gap: 14px; }
+    .page-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .page-head h1 { margin: 0; font-size: 21px; }
+    .sub-txt { margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted); }
+
+    .hero-card {
+      background: var(--sage);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    [data-theme="DARK"] .hero-card { color: #0e1e15; }
+    .hero-lbl { font-size: 12px; opacity: 0.88; }
+    .hero-amt { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; margin: 2px 0 6px; }
+    .hero-meta { font-size: 12px; opacity: 0.92; display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    select, input, textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: 10px;
+      padding: 7px 10px;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--sage); }
+
+    .goals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .mobile-frame .goals-grid { grid-template-columns: 1fr; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: 15px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .goal-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .goal-card:hover { border-color: var(--sage); transform: translateY(-1px); }
+    .goal-top { display: flex; align-items: center; gap: 11px; }
+    .goal-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .progress-track { height: 7px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--sage); border-radius: 999px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .tx-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface-variant);
+      border: 1px solid var(--outline);
+    }
+    .tx-in { color: var(--sage); font-weight: 700; }
+    .tx-out { color: var(--terracotta); font-weight: 700; }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-head { text-align: center; font-size: 11px; font-weight: 600; color: var(--text-muted); padding: 4px 0; }
+    .cal-cell {
+      min-height: 48px;
+      border-radius: 10px;
+      border: 1px solid var(--outline);
+      background: var(--surface);
+      padding: 5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 11.5px;
+    }
+    .cal-cell.empty { border-color: transparent; background: transparent; cursor: default; }
+    .cal-cell.sel { border-color: var(--sage); background: var(--sage-soft); }
+    .cal-dot-val { font-size: 9.5px; font-weight: 700; }
+
+    .switch { position: relative; display: inline-block; width: 42px; height: 23px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: var(--outline); border-radius: 999px; cursor: pointer; }
+    .slider::before { content: ""; position: absolute; width: 17px; height: 17px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
+    .switch input:checked + .slider { background: var(--sage); }
+    .switch input:checked + .slider::before { transform: translateX(19px); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 12, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-panel {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .form-stack { display: flex; flex-direction: column; gap: 11px; }
+    .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .form-stack input, .form-stack select { width: 100%; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--outline);
+      background: var(--surface-variant);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--sage-soft); border-color: var(--sage); color: var(--on-sage-soft); }
+    .icon-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .icon-opt {
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--outline);
+      background: var(--surface-variant);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+    }
+    .icon-opt.active { border-color: var(--sage); background: var(--sage-soft); color: var(--on-sage-soft); }
+    .tint-swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+    .tint-swatch.active { outline: 2px solid var(--sage); outline-offset: 2px; }
+
+    .toast-root { position: fixed; right: 16px; bottom: 16px; z-index: 80; display: flex; flex-direction: column; gap: 6px; }
+    .toast { background: var(--text); color: var(--bg); padding: 9px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; }
+
+    @media (max-width: 780px) {
+      .desktop-body { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .stage { padding: 12px 8px 28px; }
+      .mobile-frame { height: 680px; border-width: 6px; border-radius: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-left">
+      <img src="./logo.png" alt="Logo Pundi" />
+      <span class="topbar-title">Pundi Live Preview</span>
+      <span class="badge-demo">Demo Interaktif (Data Simulasi)</span>
+    </div>
+    <div class="topbar-controls">
+      <div class="seg" role="group" aria-label="Pilih tampilan perangkat">
+        <button id="mode-desktop" type="button">Desktop (Windows)</button>
+        <button id="mode-mobile" type="button">Mobile (Android)</button>
+      </div>
+      <div class="seg" role="group" aria-label="Pilih tema">
+        <button id="theme-light" type="button">Terang</button>
+        <button id="theme-dark" type="button">Gelap</button>
+      </div>
+      <button id="btn-reset" class="btn btn-outline btn-sm" type="button">Reset Data</button>
+      <a class="btn btn-primary btn-sm" href="https://github.com/alfavz/pundi/releases/tag/v1.0.0">Unduh .apk / .exe</a>
+    </div>
+  </div>
+
+  <div id="stage" class="stage"></div>
+  <div id="modal-root" class="modal-backdrop hidden"></div>
+  <div id="toast-root" class="toast-root"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+      const MONTHS_LONG = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+      const DAYS_SHORT = ["Sen","Sel","Rab","Kam","Jum","Sab","Min"];
+
+      const TINTS = {
+        SAGE:       { bg: "#DCEEE3", fg: "#1F563E" },
+        TERRACOTTA: { bg: "#F8E1D7", fg: "#9C4323" },
+        WARM_SAND:  { bg: "#F6ECCE", fg: "#7A5912" },
+        SLATE_TEAL: { bg: "#D9ECEF", fg: "#1D5661" },
+        CLAY_ROSE:  { bg: "#F5DFE4", fg: "#8C334B" },
+        FOREST:     { bg: "#D5E6DC", fg: "#16402B" },
+      };
+
+      const PRESET_ICONS = [
+        { key: "PIGGY",     label: "Celengan",   svg: '<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><circle cx="16" cy="11" r="1"/>' },
+        { key: "CAMERA",    label: "Kamera",     svg: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>' },
+        { key: "LAPTOP",    label: "Laptop",     svg: '<rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/>' },
+        { key: "MEDICAL",   label: "Darurat",    svg: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>' },
+        { key: "PLANE",     label: "Liburan",    svg: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-.5 1.1 5.2 3.3-3.2 3.2-2.2-.4-.9.9 2.6 1.8 1.8 2.6.9-.9-.4-2.2 3.2-3.2 3.3 5.2 1.1-.5c.5-.2.8-.6.7-1.1z"/>' },
+        { key: "BIKE",      label: "Motor",      svg: '<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>' },
+        { key: "EDUCATION", label: "Kuliah",     svg: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>' },
+        { key: "HOME",      label: "Rumah",      svg: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' },
+        { key: "GIFT",      label: "Hadiah",     svg: '<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/>' },
+        { key: "SHOPPING",  label: "Belanja",    svg: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>' },
+      ];
+
+      const NAV_ICONS = {
+        HOME: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+        CALENDAR: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+        BELL: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+        SETTINGS: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+      };
+
+      const todayNow = new Date();
+      const todayEpochDay = Math.floor(Date.UTC(todayNow.getFullYear(), todayNow.getMonth(), todayNow.getDate()) / 86400000);
+
+      function initialData() {
+        return {
+          goals: [
+            { id: "g1", name: "Kamera Mirrorless", targetAmount: 4500000, planAmount: 100000, planFrequency: "WEEKLY", presetIcon: "CAMERA", presetTint: "SAGE", createdAt: 100, isArchivedCompleted: false },
+            { id: "g2", name: "Dana Darurat", targetAmount: 3000000, planAmount: 50000, planFrequency: "DAILY", presetIcon: "MEDICAL", presetTint: "SLATE_TEAL", createdAt: 200, isArchivedCompleted: false },
+            { id: "g3", name: "Laptop Kerja", targetAmount: 6000000, planAmount: 500000, planFrequency: "MONTHLY", presetIcon: "LAPTOP", presetTint: "WARM_SAND", createdAt: 300, isArchivedCompleted: false },
+            { id: "g4", name: "Liburan Jogja", targetAmount: 1500000, planAmount: 75000, planFrequency: "WEEKLY", presetIcon: "PLANE", presetTint: "TERRACOTTA", createdAt: 50, isArchivedCompleted: true },
+          ],
+          transactions: [
+            { id: "t1", goalId: "g1", type: "DEPOSIT", amount: 1500000, note: "Tabungan awal", dateEpochDay: todayEpochDay - 4 },
+            { id: "t2", goalId: "g1", type: "DEPOSIT", amount: 750000, note: "Bonus proyek", dateEpochDay: todayEpochDay - 1 },
+            { id: "t3", goalId: "g1", type: "WITHDRAWAL", amount: 100000, note: "Beli baterai cadangan", dateEpochDay: todayEpochDay },
+            { id: "t4", goalId: "g2", type: "DEPOSIT", amount: 900000, note: "Setoran rutin", dateEpochDay: todayEpochDay - 2 },
+            { id: "t5", goalId: "g3", type: "DEPOSIT", amount: 1200000, note: "Gajian bulan ini", dateEpochDay: todayEpochDay - 3 },
+            { id: "t6", goalId: "g4", type: "DEPOSIT", amount: 1500000, note: "Target lunas", dateEpochDay: todayEpochDay - 6 },
+          ],
+          reminders: [
+            { id: "r1", goalId: "g2", title: "Nabung Dana Darurat", message: "Sisihkan Rp50.000 hari ini", hour: 19, minute: 30, repeatDays: [], isEnabled: true },
+            { id: "r2", goalId: "g1", title: "Setoran Mingguan Kamera", message: "Cek target minggu ini", hour: 9, minute: 0, repeatDays: [6, 7], isEnabled: true },
+          ],
+          sortField: "CREATED_AT",
+          sortDirection: "DESC",
+          driveConnected: true,
+        };
+      }
+
+      let db = initialData();
+      let deviceMode = window.innerWidth < 820 ? "MOBILE" : "DESKTOP";
+      let theme = "LIGHT";
+      let route = "home";
+      let homeTab = "ACTIVE";
+      let selectedGoalId = null;
+      let calYear = todayNow.getFullYear();
+      let calMonth = todayNow.getMonth();
+      let selectedEpochDay = todayEpochDay;
+
+      function esc(s) {
+        return String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      }
+      function formatRupiah(n) {
+        const num = Math.trunc(Number(n) || 0);
+        const neg = num < 0;
+        const d = String(Math.abs(num)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return (neg ? "-Rp" : "Rp") + d;
+      }
+      function formatMaskedDigits(digits) {
+        const clean = String(digits || "").replace(/\D/g, "").slice(0, 12).replace(/^0+/, "");
+        return clean ? clean.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : "";
+      }
+      function attachRupiahMask(input, init) {
+        if (init > 0) input.value = formatMaskedDigits(String(init));
+        input.addEventListener("input", () => {
+          const oldVal = input.value;
+          const sel = input.selectionStart ?? oldVal.length;
+          let digitsBefore = 0;
+          for (let i = 0; i < sel; i++) if (/\d/.test(oldVal[i])) digitsBefore++;
+          const formatted = formatMaskedDigits(oldVal);
+          input.value = formatted;
+          let seen = 0, pos = formatted.length;
+          if (digitsBefore === 0) pos = 0;
+          else {
+            for (let i = 0; i < formatted.length; i++) {
+              if (/\d/.test(formatted[i])) {
+                seen++;
+                if (seen === digitsBefore) { pos = i + 1; break; }
+              }
+            }
+          }
+          input.setSelectionRange(pos, pos);
+        });
+      }
+      function parseMask(input) {
+        const d = String(input.value || "").replace(/\D/g, "");
+        return d ? parseInt(d, 10) : 0;
+      }
+      function formatEpoch(ed) {
+        const d = new Date(ed * 86400000);
+        return `${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+      }
+      function freqLabel(f) {
+        return f === "WEEKLY" ? "Minggu" : f === "MONTHLY" ? "Bulan" : "Hari";
+      }
+      function iconSvg(key, size = 22) {
+        const p = PRESET_ICONS.find((x) => x.key === key) || PRESET_ICONS[0];
+        return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p.svg}</svg>`;
+      }
+      function toast(msg) {
+        const root = document.getElementById("toast-root");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = msg;
+        root.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+
+      function computeGoals() {
+        const items = db.goals.map((g) => {
+          const txs = db.transactions.filter((t) => t.goalId === g.id);
+          const collected = Math.max(0, txs.reduce((a, t) => a + (t.type === "DEPOSIT" ? t.amount : -t.amount), 0));
+          const remaining = Math.max(0, g.targetAmount - collected);
+          const pct = g.targetAmount > 0 ? Math.min(100, Math.floor((collected * 100) / g.targetAmount)) : 100;
+          let est = "Target Tercapai";
+          if (!g.isArchivedCompleted && remaining > 0) {
+            const periods = Math.ceil(remaining / Math.max(1, g.planAmount));
+            est = `${periods} ${freqLabel(g.planFrequency)} Lagi`;
+          }
+          return { goal: g, collected, remaining, pct, est, txCount: txs.length };
+        });
+        const asc = db.sortDirection === "ASC";
+        items.sort((a, b) => {
+          let cmp = 0;
+          if (db.sortField === "NAME") cmp = a.goal.name.localeCompare(b.goal.name);
+          else if (db.sortField === "TARGET") cmp = a.goal.targetAmount - b.goal.targetAmount;
+          else if (db.sortField === "PLAN_AMOUNT") cmp = a.goal.planAmount - b.goal.planAmount;
+          else if (db.sortField === "COLLECTED") cmp = a.collected - b.collected;
+          else cmp = a.goal.createdAt - b.goal.createdAt;
+          return asc ? cmp : -cmp;
+        });
+        return items;
+      }
+
+      function buildInnerView() {
+        if (route === "detail") return buildDetailHtml();
+        if (route === "calendar") return buildCalendarHtml();
+        if (route === "reminders") return buildRemindersHtml();
+        if (route === "settings") return buildSettingsHtml();
+        return buildHomeHtml();
+      }
+
+      function buildHomeHtml() {
+        const all = computeGoals();
+        const active = all.filter((x) => !x.goal.isArchivedCompleted);
+        const done = all.filter((x) => x.goal.isArchivedCompleted);
+        const totalCollected = all.reduce((s, x) => s + x.collected, 0);
+        const totalTarget = all.reduce((s, x) => s + x.goal.targetAmount, 0);
+        const shown = homeTab === "COMPLETED" ? done : active;
+
+        return `
+          <div class="view-stack">
+            <div class="page-head">
+              <div>
+                <h1>Celengan Saya</h1>
+                <p class="sub-txt">Klik kartu mana saja untuk mencoba fitur setor/tarik.</p>
+              </div>
+              ${deviceMode === "DESKTOP" ? `<button class="btn btn-primary" id="btn-add-goal">+ Tambah Celengan</button>` : ""}
+            </div>
+
+            <div class="hero-card">
+              <div class="hero-lbl">Total Dana Terkumpul</div>
+              <div class="hero-amt">${formatRupiah(totalCollected)}</div>
+              <div class="hero-meta">
+                <span>Target gabungan: <strong>${formatRupiah(totalTarget)}</strong></span>
+                <span>&middot;</span>
+                <span>${active.length} berlangsung</span>
+                <span>&middot;</span>
+                <span>${done.length} tercapai</span>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <div class="seg">
+                <button type="button" class="${homeTab === "ACTIVE" ? "active" : ""}" data-tab="ACTIVE">Berlangsung (${active.length})</button>
+                <button type="button" class="${homeTab === "COMPLETED" ? "active" : ""}" data-tab="COMPLETED">Tercapai (${done.length})</button>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <select id="sort-field">
+                  <option value="CREATED_AT" ${db.sortField === "CREATED_AT" ? "selected" : ""}>Terbaru</option>
+                  <option value="NAME" ${db.sortField === "NAME" ? "selected" : ""}>Nama</option>
+                  <option value="TARGET" ${db.sortField === "TARGET" ? "selected" : ""}>Target</option>
+                  <option value="COLLECTED" ${db.sortField === "COLLECTED" ? "selected" : ""}>Terkumpul</option>
+                </select>
+                <select id="sort-dir">
+                  <option value="DESC" ${db.sortDirection === "DESC" ? "selected" : ""}>Terbesar</option>
+                  <option value="ASC" ${db.sortDirection === "ASC" ? "selected" : ""}>Terkecil</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="goals-grid">
+              ${shown.map((item) => {
+                const g = item.goal;
+                const tint = TINTS[g.presetTint] || TINTS.SAGE;
+                return `
+                  <div class="card goal-card" data-goal-id="${g.id}">
+                    <div class="goal-top">
+                      <div class="goal-avatar" style="background:${tint.bg};color:${tint.fg}">${iconSvg(g.presetIcon, 22)}</div>
+                      <div style="flex:1;min-width:0">
+                        <div style="font-weight:700;font-size:15px">${esc(g.name)}</div>
+                        <div style="font-size:12px;color:var(--text-muted)">${formatRupiah(g.planAmount)} / ${freqLabel(g.planFrequency)}</div>
+                      </div>
+                      <strong style="color:var(--sage)">${item.pct}%</strong>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width:${item.pct}%"></div></div>
+                    <div class="row-between" style="font-size:12.5px">
+                      <strong style="color:var(--sage)">${formatRupiah(item.collected)}</strong>
+                      <span style="color:var(--text-muted)">dari ${formatRupiah(g.targetAmount)}</span>
+                    </div>
+                    <div class="row-between" style="font-size:11.5px;color:var(--text-muted)">
+                      <span>${esc(item.est)}</span>
+                      <span>${item.txCount} transaksi</span>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      function buildDetailHtml() {
+        const item = computeGoals().find((x) => x.goal.id === selectedGoalId);
+        if (!item) { route = "home"; return buildHomeHtml(); }
+        const g = item.goal;
+        const tint = TINTS[g.presetTint] || TINTS.SAGE;
+        const txs = db.transactions.filter((t) => t.goalId === g.id).slice().reverse();
+        return `
+          <div class="view-stack">
+            <div class="page-head">
+              <div style="display:flex;align-items:center;gap:8px">
+                <button class="btn btn-outline btn-sm" id="btn-back" type="button">&larr; Kembali</button>
+                <h1 style="font-size:19px">${esc(g.name)}</h1>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btn-toggle-done" type="button">${g.isArchivedCompleted ? "Aktifkan Lagi" : "Tandai Tercapai"}</button>
+            </div>
+
+            <div class="card" style="display:flex;flex-direction:column;gap:12px">
+              <div class="goal-top">
+                <div class="goal-avatar" style="width:52px;height:52px;background:${tint.bg};color:${tint.fg}">${iconSvg(g.presetIcon, 26)}</div>
+                <div style="flex:1">
+                  <div style="font-size:21px;font-weight:800;color:var(--sage)">${formatRupiah(item.collected)}</div>
+                  <div style="font-size:12px;color:var(--text-muted)">Target ${formatRupiah(g.targetAmount)} &middot; Kurang ${formatRupiah(item.remaining)}</div>
+                </div>
+                <strong>${item.pct}%</strong>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${item.pct}%"></div></div>
+              <div class="row-between" style="flex-wrap:wrap">
+                <span style="font-size:12px;color:var(--text-muted)">${esc(item.est)}</span>
+                <div style="display:flex;gap:8px">
+                  <button class="btn btn-primary btn-sm" id="btn-deposit" type="button">+ Nabung</button>
+                  <button class="btn btn-tonal btn-sm" id="btn-withdraw" type="button">- Tarik</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <strong style="display:block;margin-bottom:10px">Riwayat Transaksi (${txs.length})</strong>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                ${txs.length === 0 ? `<span style="color:var(--text-muted);font-size:13px">Belum ada transaksi.</span>` : txs.map((t) => `
+                  <div class="tx-row">
+                    <div>
+                      <div style="font-weight:600;font-size:13px">${t.type === "DEPOSIT" ? "Setoran" : "Penarikan"}${t.note ? " — " + esc(t.note) : ""}</div>
+                      <div style="font-size:11.5px;color:var(--text-muted)">${formatEpoch(t.dateEpochDay)}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <span class="${t.type === "DEPOSIT" ? "tx-in" : "tx-out"}">${t.type === "DEPOSIT" ? "+" : "-"}${formatRupiah(t.amount)}</span>
+                      <button class="btn btn-danger btn-sm" data-del-tx="${t.id}" type="button">Hapus</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function buildCalendarHtml() {
+        const netByDay = {};
+        db.transactions.forEach((t) => {
+          netByDay[t.dateEpochDay] = (netByDay[t.dateEpochDay] || 0) + (t.type === "DEPOSIT" ? t.amount : -t.amount);
+        });
+        const firstDay = new Date(Date.UTC(calYear, calMonth, 1));
+        const daysInMonth = new Date(Date.UTC(calYear, calMonth + 1, 0)).getUTCDate();
+        const offset = (firstDay.getUTCDay() + 6) % 7;
+        const cells = [];
+        for (let i = 0; i < offset; i++) cells.push(`<div class="cal-cell empty"></div>`);
+        for (let day = 1; day <= daysInMonth; day++) {
+          const ed = Math.floor(Date.UTC(calYear, calMonth, day) / 86400000);
+          const net = netByDay[ed] || 0;
+          cells.push(`
+            <div class="cal-cell ${ed === selectedEpochDay ? "sel" : ""}" data-cal-day="${ed}">
+              <strong>${day}</strong>
+              ${net !== 0 ? `<span class="cal-dot-val" style="color:${net > 0 ? "var(--sage)" : "var(--terracotta)"}">${net > 0 ? "+" : "-"}${Math.round(Math.abs(net) / 1000)}rb</span>` : ""}
+            </div>
+          `);
+        }
+        const gMap = Object.fromEntries(db.goals.map((g) => [g.id, g.name]));
+        const dayTxs = db.transactions.filter((t) => t.dateEpochDay === selectedEpochDay);
+        return `
+          <div class="view-stack">
+            <div class="page-head">
+              <h1>Kalender Tabungan</h1>
+              <div style="display:flex;align-items:center;gap:6px">
+                <button class="btn btn-outline btn-sm" id="cal-prev" type="button">&larr;</button>
+                <strong style="font-size:13px">${MONTHS_LONG[calMonth]} ${calYear}</strong>
+                <button class="btn btn-outline btn-sm" id="cal-next" type="button">&rarr;</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="cal-grid">
+                ${DAYS_SHORT.map((d) => `<div class="cal-head">${d}</div>`).join("")}
+                ${cells.join("")}
+              </div>
+            </div>
+            <div class="card">
+              <strong style="display:block;margin-bottom:8px">${formatEpoch(selectedEpochDay)}</strong>
+              ${dayTxs.length === 0 ? `<span style="color:var(--text-muted);font-size:13px">Belum ada aktivitas pada tanggal ini.</span>` : `
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  ${dayTxs.map((t) => `
+                    <div class="tx-row">
+                      <div>
+                        <div style="font-weight:600;font-size:13px">${esc(gMap[t.goalId] || "Celengan")}</div>
+                        <div style="font-size:11.5px;color:var(--text-muted)">${esc(t.note || "Tanpa catatan")}</div>
+                      </div>
+                      <span class="${t.type === "DEPOSIT" ? "tx-in" : "tx-out"}">${t.type === "DEPOSIT" ? "+" : "-"}${formatRupiah(t.amount)}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      function buildRemindersHtml() {
+        const gMap = Object.fromEntries(db.goals.map((g) => [g.id, g.name]));
+        return `
+          <div class="view-stack">
+            <div class="page-head">
+              <div>
+                <h1>Pengingat</h1>
+                <p class="sub-txt">Jadwal tersinkron antara Android dan Desktop.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-add-rem" type="button">+ Tambah</button>
+            </div>
+            ${db.reminders.map((r) => `
+              <div class="card row-between">
+                <div>
+                  <strong style="font-size:18px">${String(r.hour).padStart(2, "0")}:${String(r.minute).padStart(2, "0")}</strong>
+                  <div style="font-weight:600;font-size:13.5px">${esc(r.title)} <span style="color:var(--text-muted);font-weight:400">&middot; ${esc(r.goalId ? gMap[r.goalId] || "Celengan" : "Umum")}</span></div>
+                  <div style="font-size:12px;color:var(--text-muted)">${r.repeatDays.length ? r.repeatDays.map((d) => DAYS_SHORT[d - 1]).join(", ") : "Setiap hari"}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <label class="switch">
+                    <input type="checkbox" ${r.isEnabled ? "checked" : ""} data-rem-toggle="${r.id}" />
+                    <span class="slider"></span>
+                  </label>
+                  <button class="btn btn-danger btn-sm" data-rem-del="${r.id}" type="button">Hapus</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      function buildSettingsHtml() {
+        return `
+          <div class="view-stack">
+            <div class="page-head"><h1>Pengaturan</h1></div>
+            <div class="card">
+              <strong style="display:block;margin-bottom:8px">Tampilan Tema</strong>
+              <div class="chip-row">
+                <button class="chip ${theme === "LIGHT" ? "active" : ""}" data-set-theme="LIGHT" type="button">Terang (Warm Paper)</button>
+                <button class="chip ${theme === "DARK" ? "active" : ""}" data-set-theme="DARK" type="button">Gelap (Warm Dark)</button>
+              </div>
+            </div>
+            <div class="card row-between" style="flex-wrap:wrap">
+              <div>
+                <strong>Sinkronisasi Google Drive</strong>
+                <div style="font-size:12px;color:var(--text-muted)">${db.driveConnected ? "Terhubung (appDataFolder) &middot; Hemat kuota NO_OP" : "Belum terhubung"}</div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-demo-sync" type="button">${db.driveConnected ? "Cek Sinkron" : "Hubungkan Drive"}</button>
+            </div>
+            <div class="card">
+              <strong>Tentang Pundi v1.0.0</strong>
+              <p class="sub-txt" style="margin-top:4px">Android (Kotlin + Jetpack Compose) &amp; Windows Desktop (Go + Edge WebView2). Offline-first tanpa server luar.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      function render() {
+        document.documentElement.setAttribute("data-theme", theme);
+        document.getElementById("mode-desktop").classList.toggle("active", deviceMode === "DESKTOP");
+        document.getElementById("mode-mobile").classList.toggle("active", deviceMode === "MOBILE");
+        document.getElementById("theme-light").classList.toggle("active", theme === "LIGHT");
+        document.getElementById("theme-dark").classList.toggle("active", theme === "DARK");
+
+        const stage = document.getElementById("stage");
+        const navItems = [
+          ["home", "Beranda", "HOME"],
+          ["calendar", "Kalender", "CALENDAR"],
+          ["reminders", "Pengingat", "BELL"],
+          ["settings", "Pengaturan", "SETTINGS"],
+        ];
+
+        if (deviceMode === "DESKTOP") {
+          stage.innerHTML = `
+            <div class="desktop-frame">
+              <div class="win-titlebar">
+                <div class="win-title"><img src="./logo.png" alt="Pundi" /><span>Pundi &mdash; Catatan Celengan</span></div>
+                <div class="win-dots"><span>&#8212;</span><span>&#9633;</span><span>&times;</span></div>
+              </div>
+              <div class="desktop-body">
+                <aside class="sidebar">
+                  <div class="brand">
+                    <div class="brand-badge">
+                      <svg viewBox="0 0 108 108" width="24" height="24">
+                        <circle cx="54" cy="36" r="10" fill="#E9C46A"/>
+                        <path d="M34 47c0-4.4 3.6-8 8-8h24c4.4 0 8 3.6 8 8v2.5c3.5 3.2 6 8.8 6 15.5 0 10.5-7.5 17-26 17S28 75.5 28 65c0-6.7 2.5-12.3 6-15.5V47z" fill="#F6F3EC"/>
+                        <rect x="41" y="48" width="26" height="4" rx="2" fill="#2D6A4F"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <div class="brand-name">Pundi</div>
+                      <div class="brand-sub">Desktop v1.0</div>
+                    </div>
+                  </div>
+                  <div class="nav-col">
+                    ${navItems.map(([k, lbl, ico]) => `
+                      <button type="button" class="nav-btn ${route === k || (route === "detail" && k === "home") ? "active" : ""}" data-nav="${k}">
+                        ${NAV_ICONS[ico]}<span>${lbl}</span>
+                      </button>
+                    `).join("")}
+                  </div>
+                  <button type="button" class="sync-pill" data-nav="settings">
+                    <span class="dot-green"></span>
+                    <span>${db.driveConnected ? "Drive terhubung" : "Hubungkan Drive"}</span>
+                  </button>
+                </aside>
+                <main class="desktop-main">${buildInnerView()}</main>
+              </div>
+            </div>
+          `;
+        } else {
+          stage.innerHTML = `
+            <div class="mobile-frame">
+              <div class="android-status"><span>20:24</span><span>Android &middot; Offline Ready</span></div>
+              <div class="android-topbar">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <img src="./logo.png" alt="Pundi" style="width:24px;height:24px;border-radius:7px" />
+                  <strong style="font-size:15px">Pundi</strong>
+                </div>
+                <span style="font-size:11.5px;color:var(--sage);font-weight:700">${db.driveConnected ? "Drive Sinkron" : "Lokal"}</span>
+              </div>
+              <div class="android-scroll">${buildInnerView()}</div>
+              ${route === "home" ? `<button type="button" class="android-fab" id="btn-add-goal">+ Celengan</button>` : ""}
+              <nav class="android-bottomnav">
+                ${navItems.map(([k, lbl, ico]) => `
+                  <button type="button" class="bnav-btn ${route === k || (route === "detail" && k === "home") ? "active" : ""}" data-nav="${k}">
+                    ${NAV_ICONS[ico]}<span>${lbl}</span>
+                  </button>
+                `).join("")}
+              </nav>
+            </div>
+          `;
+        }
+
+        bindEvents();
+      }
+
+      function bindEvents() {
+        document.querySelectorAll("[data-nav]").forEach((b) => {
+          b.onclick = () => { route = b.dataset.nav; render(); };
+        });
+        document.querySelectorAll("[data-tab]").forEach((b) => {
+          b.onclick = () => { homeTab = b.dataset.tab; render(); };
+        });
+        document.querySelectorAll("[data-goal-id]").forEach((c) => {
+          c.onclick = () => { selectedGoalId = c.dataset.goalId; route = "detail"; render(); };
+        });
+        const sf = document.getElementById("sort-field");
+        if (sf) sf.onchange = () => { db.sortField = sf.value; render(); };
+        const sd = document.getElementById("sort-dir");
+        if (sd) sd.onchange = () => { db.sortDirection = sd.value; render(); };
+
+        const addBtn = document.getElementById("btn-add-goal");
+        if (addBtn) addBtn.onclick = openGoalModal;
+
+        const backBtn = document.getElementById("btn-back");
+        if (backBtn) backBtn.onclick = () => { route = "home"; render(); };
+
+        const toggleDone = document.getElementById("btn-toggle-done");
+        if (toggleDone) toggleDone.onclick = () => {
+          const g = db.goals.find((x) => x.id === selectedGoalId);
+          if (g) { g.isArchivedCompleted = !g.isArchivedCompleted; render(); }
+        };
+
+        const depBtn = document.getElementById("btn-deposit");
+        if (depBtn) depBtn.onclick = () => openTxModal("DEPOSIT");
+        const wdrBtn = document.getElementById("btn-withdraw");
+        if (wdrBtn) wdrBtn.onclick = () => openTxModal("WITHDRAWAL");
+
+        document.querySelectorAll("[data-del-tx]").forEach((b) => {
+          b.onclick = () => {
+            db.transactions = db.transactions.filter((t) => t.id !== b.dataset.delTx);
+            toast("Transaksi dihapus");
+            render();
+          };
+        });
+
+        const cp = document.getElementById("cal-prev");
+        if (cp) cp.onclick = () => { if (calMonth === 0) { calMonth = 11; calYear--; } else calMonth--; render(); };
+        const cn = document.getElementById("cal-next");
+        if (cn) cn.onclick = () => { if (calMonth === 11) { calMonth = 0; calYear++; } else calMonth++; render(); };
+        document.querySelectorAll("[data-cal-day]").forEach((c) => {
+          c.onclick = () => { selectedEpochDay = Number(c.dataset.calDay); render(); };
+        });
+
+        const addRem = document.getElementById("btn-add-rem");
+        if (addRem) addRem.onclick = openReminderModal;
+        document.querySelectorAll("[data-rem-toggle]").forEach((cb) => {
+          cb.onchange = () => {
+            const r = db.reminders.find((x) => x.id === cb.dataset.remToggle);
+            if (r) r.isEnabled = cb.checked;
+          };
+        });
+        document.querySelectorAll("[data-rem-del]").forEach((b) => {
+          b.onclick = () => {
+            db.reminders = db.reminders.filter((x) => x.id !== b.dataset.remDel);
+            toast("Pengingat dihapus");
+            render();
+          };
+        });
+        document.querySelectorAll("[data-set-theme]").forEach((b) => {
+          b.onclick = () => { theme = b.dataset.setTheme; render(); };
+        });
+        const demoSync = document.getElementById("btn-demo-sync");
+        if (demoSync) demoSync.onclick = () => {
+          db.driveConnected = true;
+          toast("Simulasi: Sudah sinkron (0 upload karena tidak ada perubahan)");
+          render();
+        };
+      }
+
+      function openModal(html) {
+        const root = document.getElementById("modal-root");
+        root.innerHTML = `<div class="modal-panel">${html}</div>`;
+        root.classList.remove("hidden");
+        root.onclick = (e) => { if (e.target === root) closeModal(); };
+      }
+      function closeModal() {
+        const root = document.getElementById("modal-root");
+        root.classList.add("hidden");
+        root.innerHTML = "";
+      }
+
+      function openGoalModal() {
+        let icon = "PIGGY", tint = "SAGE", freq = "DAILY";
+        openModal(`
+          <h3 style="margin:0 0 12px">Tambah Celengan</h3>
+          <div class="form-stack">
+            <div><label class="field-label">Nama Target</label><input type="text" id="m-name" placeholder="Contoh: Sepatu Lari" /></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div><label class="field-label">Target (Rp)</label><input type="text" id="m-target" placeholder="500.000" /></div>
+              <div><label class="field-label">Nominal Isi (Rp)</label><input type="text" id="m-plan" placeholder="25.000" /></div>
+            </div>
+            <div>
+              <label class="field-label">Frekuensi</label>
+              <div class="chip-row">
+                ${[["DAILY","Harian"],["WEEKLY","Mingguan"],["MONTHLY","Bulanan"]].map(([k, l]) => `<button type="button" class="chip ${freq === k ? "active" : ""}" data-mfreq="${k}">${l}</button>`).join("")}
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Ikon</label>
+              <div class="icon-grid">
+                ${PRESET_ICONS.map((p) => `<button type="button" class="icon-opt ${icon === p.key ? "active" : ""}" data-mico="${p.key}">${iconSvg(p.key, 17)}<span>${p.label}</span></button>`).join("")}
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Warna</label>
+              <div class="chip-row">
+                ${Object.entries(TINTS).map(([k, t]) => `<button type="button" class="tint-swatch ${tint === k ? "active" : ""}" data-mtint="${k}" style="background:${t.bg}"></button>`).join("")}
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+              <button type="button" class="btn btn-outline" id="m-cancel">Batal</button>
+              <button type="button" class="btn btn-primary" id="m-save">Simpan</button>
+            </div>
+          </div>
+        `);
+        const tIn = document.getElementById("m-target"), pIn = document.getElementById("m-plan");
+        attachRupiahMask(tIn, 0); attachRupiahMask(pIn, 0);
+        document.querySelectorAll("[data-mfreq]").forEach((b) => { b.onclick = () => { freq = b.dataset.mfreq; document.querySelectorAll("[data-mfreq]").forEach((x) => x.classList.toggle("active", x === b)); }; });
+        document.querySelectorAll("[data-mico]").forEach((b) => { b.onclick = () => { icon = b.dataset.mico; document.querySelectorAll("[data-mico]").forEach((x) => x.classList.toggle("active", x === b)); }; });
+        document.querySelectorAll("[data-mtint]").forEach((b) => { b.onclick = () => { tint = b.dataset.mtint; document.querySelectorAll("[data-mtint]").forEach((x) => x.classList.toggle("active", x === b)); }; });
+        document.getElementById("m-cancel").onclick = closeModal;
+        document.getElementById("m-save").onclick = () => {
+          const name = document.getElementById("m-name").value.trim();
+          const targetAmount = parseMask(tIn), planAmount = parseMask(pIn);
+          if (!name || targetAmount <= 0 || planAmount <= 0) { toast("Lengkapi nama dan nominal"); return; }
+          db.goals.push({ id: "g" + Date.now(), name, targetAmount, planAmount, planFrequency: freq, presetIcon: icon, presetTint: tint, createdAt: Date.now(), isArchivedCompleted: false });
+          closeModal();
+          toast("Celengan ditambahkan");
+          render();
+        };
+      }
+
+      function openTxModal(type) {
+        const g = db.goals.find((x) => x.id === selectedGoalId);
+        if (!g) return;
+        let curType = type;
+        openModal(`
+          <h3 style="margin:0 0 12px">Catat Transaksi &mdash; ${esc(g.name)}</h3>
+          <div class="form-stack">
+            <div class="chip-row">
+              <button type="button" class="chip ${curType === "DEPOSIT" ? "active" : ""}" data-tt="DEPOSIT">+ Setoran</button>
+              <button type="button" class="chip ${curType === "WITHDRAWAL" ? "active" : ""}" data-tt="WITHDRAWAL">- Penarikan</button>
+            </div>
+            <div>
+              <label class="field-label">Nominal (Rp)</label>
+              <input type="text" id="t-amt" placeholder="50.000" />
+              <div class="chip-row" style="margin-top:6px">
+                ${[g.planAmount, 25000, 50000, 100000].map((v) => `<button type="button" class="chip" data-q="${v}">${formatRupiah(v)}</button>`).join("")}
+              </div>
+            </div>
+            <div><label class="field-label">Catatan (Opsional)</label><input type="text" id="t-note" placeholder="Contoh: Setoran rutin" /></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+              <button type="button" class="btn btn-outline" id="t-cancel">Batal</button>
+              <button type="button" class="btn btn-primary" id="t-save">Simpan</button>
+            </div>
+          </div>
+        `);
+        const aIn = document.getElementById("t-amt");
+        attachRupiahMask(aIn, g.planAmount);
+        document.querySelectorAll("[data-tt]").forEach((b) => { b.onclick = () => { curType = b.dataset.tt; document.querySelectorAll("[data-tt]").forEach((x) => x.classList.toggle("active", x === b)); }; });
+        document.querySelectorAll("[data-q]").forEach((b) => { b.onclick = () => { aIn.value = formatMaskedDigits(b.dataset.q); }; });
+        document.getElementById("t-cancel").onclick = closeModal;
+        document.getElementById("t-save").onclick = () => {
+          const amount = parseMask(aIn);
+          if (amount <= 0) { toast("Nominal harus lebih dari Rp0"); return; }
+          db.transactions.push({ id: "t" + Date.now(), goalId: g.id, type: curType, amount, note: document.getElementById("t-note").value.trim(), dateEpochDay: todayEpochDay });
+          closeModal();
+          toast("Transaksi disimpan");
+          render();
+        };
+      }
+
+      function openReminderModal() {
+        openModal(`
+          <h3 style="margin:0 0 12px">Pengingat Baru</h3>
+          <div class="form-stack">
+            <div><label class="field-label">Jam</label><input type="time" id="r-time" value="20:00" /></div>
+            <div><label class="field-label">Judul</label><input type="text" id="r-title" value="Waktunya Menabung" /></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+              <button type="button" class="btn btn-outline" id="r-cancel">Batal</button>
+              <button type="button" class="btn btn-primary" id="r-save">Simpan</button>
+            </div>
+          </div>
+        `);
+        document.getElementById("r-cancel").onclick = closeModal;
+        document.getElementById("r-save").onclick = () => {
+          const [hh, mm] = (document.getElementById("r-time").value || "20:00").split(":").map(Number);
+          db.reminders.push({ id: "r" + Date.now(), goalId: null, title: document.getElementById("r-title").value.trim() || "Pengingat Menabung", message: "", hour: hh, minute: mm, repeatDays: [], isEnabled: true });
+          closeModal();
+          toast("Pengingat ditambahkan");
+          render();
+        };
+      }
+
+      document.getElementById("mode-desktop").onclick = () => { deviceMode = "DESKTOP"; render(); };
+      document.getElementById("mode-mobile").onclick = () => { deviceMode = "MOBILE"; render(); };
+      document.getElementById("theme-light").onclick = () => { theme = "LIGHT"; render(); };
+      document.getElementById("theme-dark").onclick = () => { theme = "DARK"; render(); };
+      document.getElementById("btn-reset").onclick = () => { db = initialData(); route = "home"; homeTab = "ACTIVE"; toast("Data simulasi direset"); render(); };
+
+      render();
+    })();
+  </script>
+</body>
+</html>

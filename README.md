@@ -2,9 +2,18 @@
 
 Catatan celengan pribadi yang simpel buat Android dan Windows. Semua data disimpan lokal di perangkat kamu terlebih dahulu, jadi tetap jalan normal meski lagi tidak ada internet. Kalau mau nyambung antar HP dan laptop, ada sinkronisasi opsional lewat Google Drive pribadi kamu sendiri.
 
-## Unduh
+## Unduh & Live Preview
 
-File instalasi `.apk` (Android) dan `.exe` (Windows x64) tersedia di halaman [Releases](https://github.com/alfavz/pundi/releases).
+- **Coba langsung di browser (Mobile & Desktop):** [https://alfavz.github.io/pundi/demo.html](https://alfavz.github.io/pundi/demo.html)
+- **File instalasi `.apk` (Android) dan `.exe` (Windows x64):** tersedia di halaman [Releases](https://github.com/alfavz/pundi/releases).
+
+## Preview Tampilan
+
+Tampilan di browser interaktif (bisa ganti mode Desktop/Mobile dan Tema Terang/Gelap):
+
+| Windows Desktop (`.exe`) | Android Mobile (`.apk`) |
+| --- | --- |
+| ![Preview Desktop](docs/preview-desktop.svg) | ![Preview Mobile](docs/preview-mobile.svg) |
 
 ## Fitur Utama
 
