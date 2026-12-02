@@ -18,11 +18,16 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Restore release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > pundi-release.keystore
+
       - name: Run Android unit tests
-        run: gradle testDebugUnitTest --no-daemon
+        run: gradle testDebugUnitTest --no-daemon -Dorg.gradle.jvmargs="-Xmx2048m -XX:MaxMetaspaceSize=512m"
 
       - name: Build Android Release APK
-        run: gradle assembleRelease --no-daemon
+        run: gradle assembleRelease --no-daemon -Dorg.gradle.jvmargs="-Xmx2048m -XX:MaxMetaspaceSize=512m"
 
       - name: Upload Pundi Android APK
         uses: actions/upload-artifact@v4

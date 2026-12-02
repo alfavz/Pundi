@@ -18,6 +18,9 @@
       --sage-hover: #245740;
       --sage-soft: #e3efe8;
       --on-sage-soft: #1b4332;
+      --gold: #c98a1e;
+      --gold-soft: #fbf2db;
+      --on-gold-soft: #6a4809;
       --terracotta: #b85c38;
       --terracotta-soft: #f9ebe5;
       --shadow: 0 2px 10px rgba(28, 31, 29, 0.06);
@@ -36,6 +39,9 @@
       --sage-hover: #82d3a9;
       --sage-soft: #1d3629;
       --on-sage-soft: #c7ecd7;
+      --gold: #e9c46a;
+      --gold-soft: #332a16;
+      --on-gold-soft: #f7df9e;
       --terracotta: #e38c69;
       --terracotta-soft: #3a231c;
       --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
@@ -192,22 +198,36 @@
     .brand-sub { font-size: 11px; color: var(--text-muted); }
     .nav-col { display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .nav-btn {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 9px;
       border: 0;
       background: transparent;
       color: var(--text-muted);
-      padding: 9px 11px;
+      padding: 9px 11px 9px 13px;
       border-radius: 11px;
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
       text-align: left;
       font-family: inherit;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
     }
-    .nav-btn:hover { background: var(--surface-variant); color: var(--text); }
-    .nav-btn.active { background: var(--sage-soft); color: var(--on-sage-soft); }
+    .nav-btn:hover { background: var(--surface-variant); color: var(--text); transform: translateX(2px); }
+    .nav-btn:active { transform: scale(0.98); }
+    .nav-btn.active { background: var(--sage-soft); color: var(--on-sage-soft); font-weight: 700; }
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      bottom: 7px;
+      width: 3.5px;
+      border-radius: 0 4px 4px 0;
+      background: var(--sage);
+    }
+    .nav-btn.active svg { transform: scale(1.1); color: var(--sage); }
 
     .sync-pill {
       display: flex;
@@ -309,11 +329,91 @@
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
+      transition: color 0.15s ease, transform 0.15s ease;
     }
-    .bnav-btn.active { color: var(--sage); }
+    .bnav-btn svg { transition: transform 0.18s ease; }
+    .bnav-btn.active { color: var(--sage); font-weight: 700; }
+    .bnav-btn.active svg { transform: scale(1.15); }
 
     /* Shared App Views */
-    .view-stack { display: flex; flex-direction: column; gap: 14px; }
+    .view-stack { display: flex; flex-direction: column; gap: 14px; animation: viewIn 0.2s ease-out; }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .kpi-card {
+      border-radius: 15px;
+      padding: 14px 16px;
+      border: 1px solid var(--outline);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+    }
+    .kpi-card.primary { background: var(--sage); border-color: var(--sage); color: #fff; }
+    [data-theme="DARK"] .kpi-card.primary { color: #0e1e15; }
+    .kpi-card.gold { background: var(--gold-soft); border-color: rgba(201, 138, 30, 0.28); color: var(--on-gold-soft); }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; opacity: 0.85; }
+    .kpi-value { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; opacity: 0.88; }
+    .home-split { display: grid; grid-template-columns: minmax(0, 1fr) 268px; gap: 14px; align-items: start; }
+    .home-left { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .side-panel { display: flex; flex-direction: column; gap: 12px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .badge-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--outline);
+      background: var(--surface-variant);
+      color: var(--text-muted);
+    }
+    .badge-chip.unlocked { background: var(--gold-soft); border-color: var(--gold); color: var(--on-gold-soft); }
+    .goal-cover {
+      width: 100%;
+      height: 88px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .goal-cover-pct {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(250, 248, 244, 0.92);
+      color: #1b4332;
+    }
+    [data-theme="DARK"] .goal-cover-pct { background: rgba(18, 21, 19, 0.88); color: #6cc497; }
+    .gami-mobile-card {
+      background: var(--gold-soft);
+      border: 1px solid rgba(201, 138, 30, 0.32);
+      border-radius: 14px;
+      padding: 11px 13px;
+      color: var(--on-gold-soft);
+      cursor: pointer;
+    }
+    .mini-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--surface-variant);
+      border: 1px solid var(--outline);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    @media (max-width: 900px) {
+      .kpi-row { grid-template-columns: 1fr; }
+      .home-split { grid-template-columns: 1fr; }
+    }
     .page-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .page-head h1 { margin: 0; font-size: 21px; }
     .sub-txt { margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted); }
@@ -676,81 +776,211 @@
         return buildHomeHtml();
       }
 
+      function computeGamification(allGoals) {
+        const activeDeps = db.transactions.filter((t) => t.type === "DEPOSIT");
+        const daySet = new Set(activeDeps.map((t) => t.dateEpochDay));
+        let streak = 0;
+        let cur = daySet.has(todayEpochDay) ? todayEpochDay : (daySet.has(todayEpochDay - 1) ? todayEpochDay - 1 : null);
+        while (cur !== null && daySet.has(cur)) { streak++; cur--; }
+        const doneCnt = allGoals.filter((x) => x.goal.isArchivedCompleted).length;
+        const depCnt = activeDeps.length;
+        const xp = depCnt * 25 + doneCnt * 100 + streak * 15;
+        let level = 1, title = "Penabung Pemula", minXp = 0, nextXp = 100;
+        if (xp >= 1000) { level = 5; title = "Master Pundi"; minXp = 1000; nextXp = 1500; }
+        else if (xp >= 600) { level = 4; title = "Ahli Celengan"; minXp = 600; nextXp = 1000; }
+        else if (xp >= 300) { level = 3; title = "Penabung Disiplin"; minXp = 300; nextXp = 600; }
+        else if (xp >= 100) { level = 2; title = "Penabung Rutin"; minXp = 100; nextXp = 300; }
+        const pct = Math.max(0, Math.min(100, Math.round(((xp - minXp) * 100) / (nextXp - minXp))));
+        const badges = [
+          { id: "first", title: "Setoran Pertama", unlocked: depCnt >= 1 },
+          { id: "streak3", title: "3 Hari Beruntun", unlocked: streak >= 3 },
+          { id: "half", title: "Separuh Jalan", unlocked: allGoals.some((g) => g.pct >= 50) },
+          { id: "done", title: "Target Tercapai", unlocked: doneCnt >= 1 },
+          { id: "collector", title: "Kolektor Aktif", unlocked: allGoals.length >= 3 || depCnt >= 5 },
+        ];
+        return { streak, xp, level, title, nextXp, pct, badges };
+      }
+
+      let mobileBadgesOpen = false;
+
       function buildHomeHtml() {
         const all = computeGoals();
         const active = all.filter((x) => !x.goal.isArchivedCompleted);
         const done = all.filter((x) => x.goal.isArchivedCompleted);
         const totalCollected = all.reduce((s, x) => s + x.collected, 0);
         const totalTarget = all.reduce((s, x) => s + x.goal.targetAmount, 0);
+        const overallPct = totalTarget > 0 ? Math.min(100, Math.round((totalCollected * 100) / totalTarget)) : 0;
+        const gami = computeGamification(all);
+        const unlockedCnt = gami.badges.filter((b) => b.unlocked).length;
         const shown = homeTab === "COMPLETED" ? done : active;
+        const gMap = Object.fromEntries(db.goals.map((g) => [g.id, g.name]));
+        const recent = db.transactions.slice().reverse().slice(0, 4);
+
+        const cardsMarkup = shown.map((item) => {
+          const g = item.goal;
+          const tint = TINTS[g.presetTint] || TINTS.SAGE;
+          return `
+            <div class="card goal-card" data-goal-id="${g.id}">
+              ${deviceMode === "DESKTOP" ? `
+                <div class="goal-cover" style="background:${tint.bg};color:${tint.fg}">
+                  ${iconSvg(g.presetIcon, 34)}
+                  <span class="goal-cover-pct">${item.pct}%</span>
+                </div>
+                <div style="min-width:0">
+                  <div style="font-weight:700;font-size:14.5px">${esc(g.name)}</div>
+                  <div style="font-size:12px;color:var(--text-muted)">${formatRupiah(g.planAmount)} / ${freqLabel(g.planFrequency)}</div>
+                </div>
+              ` : `
+                <div class="goal-top">
+                  <div class="goal-avatar" style="background:${tint.bg};color:${tint.fg}">${iconSvg(g.presetIcon, 22)}</div>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-weight:700;font-size:15px">${esc(g.name)}</div>
+                    <div style="font-size:12px;color:var(--text-muted)">${formatRupiah(g.planAmount)} / ${freqLabel(g.planFrequency)}</div>
+                  </div>
+                  <strong style="color:var(--sage)">${item.pct}%</strong>
+                </div>
+              `}
+              <div class="progress-track"><div class="progress-fill" style="width:${item.pct}%"></div></div>
+              <div class="row-between" style="font-size:12.5px">
+                <strong style="color:var(--sage)">${formatRupiah(item.collected)}</strong>
+                <span style="color:var(--text-muted)">dari ${formatRupiah(g.targetAmount)}</span>
+              </div>
+              <div class="row-between" style="font-size:11.5px;color:var(--text-muted)">
+                <span>${esc(item.est)}</span>
+                ${!g.isArchivedCompleted
+                  ? `<button type="button" class="btn btn-tonal btn-sm" data-quick-dep="${g.id}">+ Setor</button>`
+                  : `<span>${item.txCount} transaksi</span>`}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const toolbarMarkup = `
+          <div class="toolbar">
+            <div class="seg">
+              <button type="button" class="${homeTab === "ACTIVE" ? "active" : ""}" data-tab="ACTIVE">Berlangsung (${active.length})</button>
+              <button type="button" class="${homeTab === "COMPLETED" ? "active" : ""}" data-tab="COMPLETED">Tercapai (${done.length})</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <select id="sort-field">
+                <option value="CREATED_AT" ${db.sortField === "CREATED_AT" ? "selected" : ""}>Terbaru</option>
+                <option value="NAME" ${db.sortField === "NAME" ? "selected" : ""}>Nama</option>
+                <option value="TARGET" ${db.sortField === "TARGET" ? "selected" : ""}>Target</option>
+                <option value="COLLECTED" ${db.sortField === "COLLECTED" ? "selected" : ""}>Terkumpul</option>
+              </select>
+              <select id="sort-dir">
+                <option value="DESC" ${db.sortDirection === "DESC" ? "selected" : ""}>Terbesar</option>
+                <option value="ASC" ${db.sortDirection === "ASC" ? "selected" : ""}>Terkecil</option>
+              </select>
+            </div>
+          </div>
+        `;
+
+        if (deviceMode === "MOBILE") {
+          return `
+            <div class="view-stack">
+              <div class="hero-card">
+                <div class="hero-lbl">Total Dana Terkumpul</div>
+                <div class="hero-amt">${formatRupiah(totalCollected)}</div>
+                <div class="hero-meta">
+                  <span>Target: <strong>${formatRupiah(totalTarget)}</strong></span>
+                  <span>&middot;</span>
+                  <span>${active.length} berlangsung</span>
+                  <span>&middot;</span>
+                  <span>${done.length} tercapai</span>
+                </div>
+              </div>
+
+              <div class="gami-mobile-card" id="toggle-gami-mobile">
+                <div class="row-between">
+                  <div>
+                    <strong style="font-size:13px">Lv.${gami.level} &middot; ${esc(gami.title)}</strong>
+                    <div style="font-size:11.5px;opacity:0.86">${gami.streak} Hari Beruntun &middot; ${gami.xp} XP</div>
+                  </div>
+                  <span style="background:var(--surface);padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700">${unlockedCnt}/${gami.badges.length} Lencana</span>
+                </div>
+                <div class="progress-track" style="height:5px;margin-top:7px;background:rgba(201,138,30,0.2)">
+                  <div class="progress-fill" style="width:${gami.pct}%;background:var(--gold)"></div>
+                </div>
+                ${mobileBadgesOpen ? `
+                  <div class="badge-row" style="margin-top:8px">
+                    ${gami.badges.map((b) => `<span class="badge-chip ${b.unlocked ? "unlocked" : ""}">${esc(b.title)}</span>`).join("")}
+                  </div>
+                ` : ""}
+              </div>
+
+              ${toolbarMarkup}
+              <div class="goals-grid">${cardsMarkup}</div>
+            </div>
+          `;
+        }
 
         return `
           <div class="view-stack">
             <div class="page-head">
               <div>
                 <h1>Celengan Saya</h1>
-                <p class="sub-txt">Klik kartu mana saja untuk mencoba fitur setor/tarik.</p>
+                <p class="sub-txt">Pantau tabungan, progres target, dan streak harianmu.</p>
               </div>
-              ${deviceMode === "DESKTOP" ? `<button class="btn btn-primary" id="btn-add-goal">+ Tambah Celengan</button>` : ""}
+              <button class="btn btn-primary" id="btn-add-goal">+ Tambah Celengan</button>
             </div>
 
-            <div class="hero-card">
-              <div class="hero-lbl">Total Dana Terkumpul</div>
-              <div class="hero-amt">${formatRupiah(totalCollected)}</div>
-              <div class="hero-meta">
-                <span>Target gabungan: <strong>${formatRupiah(totalTarget)}</strong></span>
-                <span>&middot;</span>
-                <span>${active.length} berlangsung</span>
-                <span>&middot;</span>
-                <span>${done.length} tercapai</span>
+            <div class="kpi-row">
+              <div class="kpi-card primary">
+                <div class="kpi-label">Total Terkumpul</div>
+                <div class="kpi-value">${formatRupiah(totalCollected)}</div>
+                <div class="progress-track" style="background:rgba(255,255,255,0.22);height:5px">
+                  <div class="progress-fill" style="width:${overallPct}%;background:#E9C46A"></div>
+                </div>
+                <div class="kpi-sub">${overallPct}% dari ${formatRupiah(totalTarget)}</div>
               </div>
-            </div>
-
-            <div class="toolbar">
-              <div class="seg">
-                <button type="button" class="${homeTab === "ACTIVE" ? "active" : ""}" data-tab="ACTIVE">Berlangsung (${active.length})</button>
-                <button type="button" class="${homeTab === "COMPLETED" ? "active" : ""}" data-tab="COMPLETED">Tercapai (${done.length})</button>
+              <div class="kpi-card">
+                <div class="kpi-label">Ringkasan Target</div>
+                <div class="kpi-value">${active.length} Aktif &middot; ${done.length} Lunas</div>
+                <div class="kpi-sub">${db.transactions.length} transaksi tercatat</div>
               </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap">
-                <select id="sort-field">
-                  <option value="CREATED_AT" ${db.sortField === "CREATED_AT" ? "selected" : ""}>Terbaru</option>
-                  <option value="NAME" ${db.sortField === "NAME" ? "selected" : ""}>Nama</option>
-                  <option value="TARGET" ${db.sortField === "TARGET" ? "selected" : ""}>Target</option>
-                  <option value="COLLECTED" ${db.sortField === "COLLECTED" ? "selected" : ""}>Terkumpul</option>
-                </select>
-                <select id="sort-dir">
-                  <option value="DESC" ${db.sortDirection === "DESC" ? "selected" : ""}>Terbesar</option>
-                  <option value="ASC" ${db.sortDirection === "ASC" ? "selected" : ""}>Terkecil</option>
-                </select>
+              <div class="kpi-card gold">
+                <div class="kpi-label">Level &amp; Streak</div>
+                <div class="kpi-value">Lv.${gami.level} &middot; ${gami.streak} Hari</div>
+                <div class="progress-track" style="background:rgba(181,137,45,0.22);height:5px">
+                  <div class="progress-fill" style="width:${gami.pct}%;background:var(--gold)"></div>
+                </div>
+                <div class="kpi-sub">${esc(gami.title)} &middot; ${gami.xp} XP</div>
               </div>
             </div>
 
-            <div class="goals-grid">
-              ${shown.map((item) => {
-                const g = item.goal;
-                const tint = TINTS[g.presetTint] || TINTS.SAGE;
-                return `
-                  <div class="card goal-card" data-goal-id="${g.id}">
-                    <div class="goal-top">
-                      <div class="goal-avatar" style="background:${tint.bg};color:${tint.fg}">${iconSvg(g.presetIcon, 22)}</div>
-                      <div style="flex:1;min-width:0">
-                        <div style="font-weight:700;font-size:15px">${esc(g.name)}</div>
-                        <div style="font-size:12px;color:var(--text-muted)">${formatRupiah(g.planAmount)} / ${freqLabel(g.planFrequency)}</div>
-                      </div>
-                      <strong style="color:var(--sage)">${item.pct}%</strong>
-                    </div>
-                    <div class="progress-track"><div class="progress-fill" style="width:${item.pct}%"></div></div>
-                    <div class="row-between" style="font-size:12.5px">
-                      <strong style="color:var(--sage)">${formatRupiah(item.collected)}</strong>
-                      <span style="color:var(--text-muted)">dari ${formatRupiah(g.targetAmount)}</span>
-                    </div>
-                    <div class="row-between" style="font-size:11.5px;color:var(--text-muted)">
-                      <span>${esc(item.est)}</span>
-                      <span>${item.txCount} transaksi</span>
-                    </div>
+            <div class="home-split">
+              <div class="home-left">
+                ${toolbarMarkup}
+                <div class="goals-grid">${cardsMarkup}</div>
+              </div>
+
+              <aside class="side-panel">
+                <div class="card">
+                  <div class="row-between" style="margin-bottom:8px">
+                    <strong style="font-size:13.5px">Lencana Pencapaian</strong>
+                    <span style="font-size:12px;font-weight:700;color:var(--gold)">${unlockedCnt}/${gami.badges.length}</span>
                   </div>
-                `;
-              }).join("")}
+                  <div class="badge-row">
+                    ${gami.badges.map((b) => `<span class="badge-chip ${b.unlocked ? "unlocked" : ""}">${esc(b.title)}</span>`).join("")}
+                  </div>
+                </div>
+
+                <div class="card">
+                  <strong style="display:block;font-size:13.5px;margin-bottom:8px">Aktivitas Terbaru</strong>
+                  <div style="display:flex;flex-direction:column;gap:6px">
+                    ${recent.map((t) => `
+                      <div class="mini-row" data-goal-id="${t.goalId}">
+                        <div style="min-width:0">
+                          <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(gMap[t.goalId] || "Celengan")}</div>
+                          <div style="font-size:10.5px;color:var(--text-muted)">${formatEpoch(t.dateEpochDay)}</div>
+                        </div>
+                        <strong class="${t.type === "DEPOSIT" ? "tx-in" : "tx-out"}">${t.type === "DEPOSIT" ? "+" : "-"}${formatRupiah(t.amount)}</strong>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              </aside>
             </div>
           </div>
         `;
@@ -1014,6 +1244,15 @@
         document.querySelectorAll("[data-tab]").forEach((b) => {
           b.onclick = () => { homeTab = b.dataset.tab; render(); };
         });
+        document.querySelectorAll("[data-quick-dep]").forEach((b) => {
+          b.onclick = (e) => {
+            e.stopPropagation();
+            selectedGoalId = b.dataset.quickDep;
+            openTxModal("DEPOSIT");
+          };
+        });
+        const tg = document.getElementById("toggle-gami-mobile");
+        if (tg) tg.onclick = () => { mobileBadgesOpen = !mobileBadgesOpen; render(); };
         document.querySelectorAll("[data-goal-id]").forEach((c) => {
           c.onclick = () => { selectedGoalId = c.dataset.goalId; route = "detail"; render(); };
         });

@@ -212,12 +212,63 @@
     applyState(await api("/api/state"));
   }
 
+  function computeGamification(goals, transactions, todayEpochDay) {
+    const activeDeposits = (transactions || []).filter((t) => t.type === "DEPOSIT" && !t.deletedAt);
+    const depositDaySet = new Set(activeDeposits.map((t) => t.dateEpochDay));
+    let streakDays = 0;
+    let cursor = depositDaySet.has(todayEpochDay)
+      ? todayEpochDay
+      : (depositDaySet.has(todayEpochDay - 1) ? todayEpochDay - 1 : null);
+    while (cursor !== null && depositDaySet.has(cursor)) {
+      streakDays++;
+      cursor--;
+    }
+
+    const activeGoals = goals || [];
+    const completedCount = activeGoals.filter((g) => g.goal.isArchivedCompleted).length;
+    const depositCount = activeDeposits.length;
+    const xp = depositCount * 25 + completedCount * 100 + streakDays * 15;
+
+    let level = 1, levelTitle = "Penabung Pemula", levelMin = 0, nextLevelXp = 100;
+    if (xp >= 1000) { level = 5; levelTitle = "Master Pundi"; levelMin = 1000; nextLevelXp = 1500; }
+    else if (xp >= 600) { level = 4; levelTitle = "Ahli Celengan"; levelMin = 600; nextLevelXp = 1000; }
+    else if (xp >= 300) { level = 3; levelTitle = "Penabung Disiplin"; levelMin = 300; nextLevelXp = 600; }
+    else if (xp >= 100) { level = 2; levelTitle = "Penabung Rutin"; levelMin = 100; nextLevelXp = 300; }
+
+    const levelProgress = Math.max(0, Math.min(100, Math.round(((xp - levelMin) * 100) / (nextLevelXp - levelMin))));
+    const badges = [
+      { id: "first", title: "Setoran Pertama", unlocked: depositCount >= 1 },
+      { id: "streak3", title: "3 Hari Beruntun", unlocked: streakDays >= 3 },
+      { id: "half", title: "Separuh Jalan", unlocked: activeGoals.some((g) => g.progressPercent >= 50) },
+      { id: "done", title: "Target Tercapai", unlocked: completedCount >= 1 },
+      { id: "collector", title: "Kolektor Aktif", unlocked: activeGoals.length >= 3 || depositCount >= 5 },
+    ];
+    return { streakDays, xp, level, levelTitle, nextLevelXp, levelProgress, depositCount, badges };
+  }
+
+  function renderGoalCover(goal, percent) {
+    const tint = TINTS[goal.presetTint] || TINTS.SAGE;
+    if (goal.imageHash) {
+      return `<div class="goal-cover" style="background:${tint.bg};color:${tint.fg}">
+        <img src="/api/images/${esc(goal.imageHash)}.jpg" alt="${esc(goal.name)}" onerror="this.remove()" />
+        <span class="goal-cover-badge">${percent}%</span>
+      </div>`;
+    }
+    return `<div class="goal-cover" style="background:${tint.bg};color:${tint.fg}">
+      ${iconSvg(goal.presetIcon, 42)}
+      <span class="goal-cover-badge">${percent}%</span>
+    </div>`;
+  }
+
   function render() {
     if (!appState) return;
     document.querySelectorAll(".nav-item").forEach((b) => {
       b.classList.toggle("active", b.dataset.route === route || (route === "detail" && b.dataset.route === "home"));
     });
     const root = document.getElementById("view-root");
+    root.classList.remove("view-animate");
+    void root.offsetWidth;
+    root.classList.add("view-animate");
     if (route === "home") renderHome(root);
     else if (route === "detail") renderDetail(root);
     else if (route === "calendar") renderCalendar(root);
@@ -227,92 +278,155 @@
 
   function renderHome(root) {
     const goals = appState.goals || [];
+    const txs = appState.transactions || [];
+    const rems = (appState.reminders || []).filter((r) => r.isEnabled);
     const activeGoals = goals.filter((g) => !g.goal.isArchivedCompleted);
     const completedGoals = goals.filter((g) => g.goal.isArchivedCompleted);
     const totalCollected = goals.reduce((acc, g) => acc + g.collectedAmount, 0);
     const totalTarget = goals.reduce((acc, g) => acc + g.goal.targetAmount, 0);
+    const overallPct = totalTarget > 0 ? Math.min(100, Math.round((totalCollected * 100) / totalTarget)) : 0;
+    const gami = computeGamification(goals, txs, appState.todayEpochDay);
+    const unlockedCount = gami.badges.filter((b) => b.unlocked).length;
     const shown = homeTab === "COMPLETED" ? completedGoals : activeGoals;
+    const goalNames = Object.fromEntries(goals.map((g) => [g.goal.id, g.goal.name]));
+    const recentTxs = txs.slice(0, 5);
 
     root.innerHTML = `
       <div class="page-header">
         <div>
           <h1 class="page-title">Celengan Saya</h1>
-          <p class="page-subtitle">Pantau tabungan dan progres target secara teratur.</p>
+          <p class="page-subtitle">Pantau tabungan, progres target, dan kebiasaan menabung.</p>
         </div>
         <button class="btn btn-primary" id="btn-add-goal">+ Tambah Celengan</button>
       </div>
 
-      <div class="hero-card">
-        <div>
-          <div class="hero-label">Total Dana Terkumpul</div>
-          <div class="hero-amount">${formatRupiah(totalCollected)}</div>
-          <div class="hero-meta">
-            <span>Target gabungan: <strong>${formatRupiah(totalTarget)}</strong></span>
-            <span>•</span>
-            <span>${activeGoals.length} berlangsung</span>
-            <span>•</span>
-            <span>${completedGoals.length} tercapai</span>
+      <div class="kpi-row">
+        <div class="kpi-card primary">
+          <div class="kpi-label">Total Terkumpul</div>
+          <div class="kpi-value">${formatRupiah(totalCollected)}</div>
+          <div class="progress-track" style="background:rgba(255,255,255,0.22);height:6px">
+            <div class="progress-fill" style="width:${overallPct}%;background:#E9C46A"></div>
           </div>
+          <div class="kpi-sub">${overallPct}% dari ${formatRupiah(totalTarget)}</div>
         </div>
-        <div class="hero-badge">${goals.length} Total Celengan</div>
-      </div>
 
-      <div class="toolbar">
-        <div class="segmented">
-          <button class="seg-btn ${homeTab === "ACTIVE" ? "active" : ""}" data-tab="ACTIVE">Berlangsung (${activeGoals.length})</button>
-          <button class="seg-btn ${homeTab === "COMPLETED" ? "active" : ""}" data-tab="COMPLETED">Tercapai (${completedGoals.length})</button>
+        <div class="kpi-card">
+          <div class="kpi-label">Ringkasan Target</div>
+          <div class="kpi-value">${activeGoals.length} Aktif &middot; ${completedGoals.length} Lunas</div>
+          <div class="kpi-sub">${txs.length} total transaksi tercatat</div>
         </div>
-        <div class="filter-selects">
-          <select id="sort-field">
-            <option value="CREATED_AT" ${appState.settings.sortField === "CREATED_AT" ? "selected" : ""}>Tanggal Dibuat</option>
-            <option value="NAME" ${appState.settings.sortField === "NAME" ? "selected" : ""}>Nama Celengan</option>
-            <option value="TARGET" ${appState.settings.sortField === "TARGET" ? "selected" : ""}>Target Dana</option>
-            <option value="PLAN_AMOUNT" ${appState.settings.sortField === "PLAN_AMOUNT" ? "selected" : ""}>Nominal Pengisian</option>
-            <option value="COLLECTED" ${appState.settings.sortField === "COLLECTED" ? "selected" : ""}>Dana Terkumpul</option>
-          </select>
-          <select id="sort-dir">
-            <option value="DESC" ${appState.settings.sortDirection === "DESC" ? "selected" : ""}>Terbesar / Terbaru</option>
-            <option value="ASC" ${appState.settings.sortDirection === "ASC" ? "selected" : ""}>Terkecil / Terlama</option>
-          </select>
+
+        <div class="kpi-card gold">
+          <div class="kpi-label">Level &amp; Streak Menabung</div>
+          <div class="kpi-value">Lv.${gami.level} &middot; ${gami.streakDays} Hari</div>
+          <div class="progress-track" style="background:rgba(181,137,45,0.22);height:6px">
+            <div class="progress-fill" style="width:${gami.levelProgress}%;background:var(--gold)"></div>
+          </div>
+          <div class="kpi-sub">${esc(gami.levelTitle)} &middot; ${gami.xp} XP</div>
         </div>
       </div>
 
-      ${shown.length === 0 ? `
-        <div class="empty-state">
-          <strong>${homeTab === "COMPLETED" ? "Belum ada celengan yang tercapai." : "Belum ada celengan berlangsung."}</strong>
-          <p style="margin:6px 0 14px">${homeTab === "COMPLETED" ? "Terus menabung untuk menuntaskan targetmu." : "Mulai buat celengan pertama untuk mencatat tabunganmu."}</p>
-          ${homeTab === "ACTIVE" ? '<button class="btn btn-tonal" id="btn-empty-add">+ Buat Celengan Pertama</button>' : ""}
-        </div>
-      ` : `
-        <div class="goals-grid">
-          ${shown.map((item) => `
-            <div class="card goal-card" data-goal-id="${esc(item.goal.id)}">
-              <div class="goal-card-top">
-                ${renderAvatar(item.goal, 52)}
-                <div style="min-width:0;flex:1">
-                  <div class="goal-name">${esc(item.goal.name)}</div>
-                  <div class="goal-sub">${formatRupiah(item.goal.planAmount)} / ${freqLabel(item.goal.planFrequency)}</div>
-                </div>
-                <strong style="color:var(--sage)">${item.progressPercent}%</strong>
-              </div>
-              <div class="progress-track"><div class="progress-fill" style="width:${item.progressPercent}%"></div></div>
-              <div class="goal-amounts">
-                <span class="goal-collected">${formatRupiah(item.collectedAmount)}</span>
-                <span style="color:var(--text-muted)">dari ${formatRupiah(item.goal.targetAmount)}</span>
-              </div>
-              <div class="goal-footer">
-                <span>${esc(item.estimatedLabel)}</span>
-                <span>${item.transactionCount} transaksi</span>
-              </div>
+      <div class="home-split">
+        <div class="home-left">
+          <div class="toolbar">
+            <div class="segmented">
+              <button class="seg-btn ${homeTab === "ACTIVE" ? "active" : ""}" data-tab="ACTIVE">Berlangsung (${activeGoals.length})</button>
+              <button class="seg-btn ${homeTab === "COMPLETED" ? "active" : ""}" data-tab="COMPLETED">Tercapai (${completedGoals.length})</button>
             </div>
-          `).join("")}
+            <div class="filter-selects">
+              <select id="sort-field">
+                <option value="CREATED_AT" ${appState.settings.sortField === "CREATED_AT" ? "selected" : ""}>Tanggal Dibuat</option>
+                <option value="NAME" ${appState.settings.sortField === "NAME" ? "selected" : ""}>Nama Celengan</option>
+                <option value="TARGET" ${appState.settings.sortField === "TARGET" ? "selected" : ""}>Target Dana</option>
+                <option value="PLAN_AMOUNT" ${appState.settings.sortField === "PLAN_AMOUNT" ? "selected" : ""}>Nominal Pengisian</option>
+                <option value="COLLECTED" ${appState.settings.sortField === "COLLECTED" ? "selected" : ""}>Dana Terkumpul</option>
+              </select>
+              <select id="sort-dir">
+                <option value="DESC" ${appState.settings.sortDirection === "DESC" ? "selected" : ""}>Terbesar / Terbaru</option>
+                <option value="ASC" ${appState.settings.sortDirection === "ASC" ? "selected" : ""}>Terkecil / Terlama</option>
+              </select>
+            </div>
+          </div>
+
+          ${shown.length === 0 ? `
+            <div class="empty-state">
+              <strong>${homeTab === "COMPLETED" ? "Belum ada celengan yang tercapai." : "Belum ada celengan berlangsung."}</strong>
+              <p style="margin:6px 0 14px">${homeTab === "COMPLETED" ? "Terus menabung untuk menuntaskan targetmu." : "Mulai buat celengan pertama untuk mencatat tabunganmu."}</p>
+              ${homeTab === "ACTIVE" ? '<button class="btn btn-tonal" id="btn-empty-add">+ Buat Celengan Pertama</button>' : ""}
+            </div>
+          ` : `
+            <div class="goals-grid">
+              ${shown.map((item) => `
+                <div class="card goal-card" data-goal-id="${esc(item.goal.id)}">
+                  ${renderGoalCover(item.goal, item.progressPercent)}
+                  <div style="min-width:0">
+                    <div class="goal-name">${esc(item.goal.name)}</div>
+                    <div class="goal-sub">${formatRupiah(item.goal.planAmount)} / ${freqLabel(item.goal.planFrequency)}</div>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" style="width:${item.progressPercent}%"></div></div>
+                  <div class="goal-amounts">
+                    <span class="goal-collected">${formatRupiah(item.collectedAmount)}</span>
+                    <span style="color:var(--text-muted)">dari ${formatRupiah(item.goal.targetAmount)}</span>
+                  </div>
+                  <div class="goal-footer" style="align-items:center">
+                    <span>${esc(item.estimatedLabel)}</span>
+                    ${!item.goal.isArchivedCompleted
+                      ? `<button type="button" class="btn btn-tonal btn-sm" data-quick-deposit="${esc(item.goal.id)}">+ Setor</button>`
+                      : `<span>${item.transactionCount} transaksi</span>`}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `}
         </div>
-      `}
+
+        <aside class="side-panel">
+          <div class="card">
+            <h3 class="panel-title"><span>Lencana Pencapaian</span><span style="color:var(--gold);font-size:12px">${unlockedCount}/${gami.badges.length}</span></h3>
+            <div class="badge-grid">
+              ${gami.badges.map((b) => `<span class="badge-chip ${b.unlocked ? "unlocked" : ""}">${esc(b.title)}</span>`).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="panel-title"><span>Aktivitas Terbaru</span><span style="font-size:12px;color:var(--text-muted)">${txs.length} total</span></h3>
+            ${recentTxs.length === 0 ? `<p style="margin:0;font-size:12.5px;color:var(--text-muted)">Belum ada transaksi tercatat.</p>` : `
+              <div style="display:flex;flex-direction:column;gap:7px">
+                ${recentTxs.map((t) => `
+                  <div class="mini-item clickable" data-open-goal="${esc(t.goalId)}">
+                    <div style="min-width:0">
+                      <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(goalNames[t.goalId] || "Celengan")}</div>
+                      <div style="font-size:11px;color:var(--text-muted)">${formatEpochShort(t.dateEpochDay)}</div>
+                    </div>
+                    <strong class="tx-amount ${t.type}">${t.type === "DEPOSIT" ? "+" : "-"}${formatRupiah(t.amount)}</strong>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </div>
+
+          <div class="card">
+            <h3 class="panel-title"><span>Pengingat Aktif</span><button type="button" class="btn btn-outline btn-sm" id="btn-go-rem">Atur</button></h3>
+            ${rems.length === 0 ? `<p style="margin:0;font-size:12.5px;color:var(--text-muted)">Belum ada pengingat aktif.</p>` : `
+              <div style="display:flex;flex-direction:column;gap:7px">
+                ${rems.slice(0, 3).map((r) => `
+                  <div class="mini-item">
+                    <span>${esc(r.title)}</span>
+                    <strong>${String(r.hour).padStart(2, "0")}:${String(r.minute).padStart(2, "0")}</strong>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </div>
+        </aside>
+      </div>
     `;
 
     root.querySelector("#btn-add-goal").onclick = () => openGoalModal(null);
     const emptyBtn = root.querySelector("#btn-empty-add");
     if (emptyBtn) emptyBtn.onclick = () => openGoalModal(null);
+    const remGo = root.querySelector("#btn-go-rem");
+    if (remGo) remGo.onclick = () => { route = "reminders"; render(); };
 
     root.querySelectorAll(".seg-btn").forEach((btn) => {
       btn.onclick = () => { homeTab = btn.dataset.tab; render(); };
@@ -325,6 +439,22 @@
     };
     root.querySelector("#sort-field").onchange = updateSort;
     root.querySelector("#sort-dir").onchange = updateSort;
+
+    root.querySelectorAll("[data-quick-deposit]").forEach((btn) => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const found = goals.find((g) => g.goal.id === btn.dataset.quickDeposit);
+        if (found) openTxModal(found.goal, "DEPOSIT", null);
+      };
+    });
+
+    root.querySelectorAll("[data-open-goal]").forEach((row) => {
+      row.onclick = () => {
+        selectedGoalId = row.dataset.openGoal;
+        route = "detail";
+        render();
+      };
+    });
 
     root.querySelectorAll(".goal-card").forEach((card) => {
       card.onclick = () => {

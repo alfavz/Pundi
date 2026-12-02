@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -46,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -173,10 +175,24 @@ fun PundiApp(
                                             BottomTab.REMINDERS -> PundiIcons.Bell
                                         }
                                         val selected = currentTab == tab
+                                        val iconScale by animateFloatAsState(
+                                            targetValue = if (selected) 1.12f else 1f,
+                                            animationSpec = tween(durationMillis = 180),
+                                            label = "bottomTabScale",
+                                        )
                                         NavigationBarItem(
                                             selected = selected,
                                             onClick = { currentTab = tab },
-                                            icon = { Icon(icon, contentDescription = tab.label) },
+                                            icon = {
+                                                Icon(
+                                                    icon,
+                                                    contentDescription = tab.label,
+                                                    modifier = Modifier.graphicsLayer(
+                                                        scaleX = iconScale,
+                                                        scaleY = iconScale,
+                                                    ),
+                                                )
+                                            },
                                             label = {
                                                 Text(
                                                     text = tab.label,
@@ -201,48 +217,55 @@ fun PundiApp(
                                 .fillMaxSize()
                                 .padding(innerPadding),
                         ) {
-                            when (currentTab) {
-                                BottomTab.HOME -> HomeScreen(
-                                    goals = goals,
-                                    sortField = settings.sortField,
-                                    sortDirection = settings.sortDirection,
-                                    imageStorage = viewModel.repository.imageStorage,
-                                    onSelectSortField = viewModel::setSortField,
-                                    onSelectSortDirection = viewModel::setSortDirection,
-                                    onOpenGoal = { goalId ->
-                                        activeDetailGoalId = goalId
-                                    },
-                                    onQuickDeposit = { item ->
-                                        quickDepositGoal = item
-                                    },
-                                    onCreateGoal = {
-                                        formEditGoalId = null
-                                        formVisible = true
-                                    },
-                                    onOpenSettings = {
-                                        showSettings = true
-                                    },
-                                )
+                            Crossfade(
+                                targetState = currentTab,
+                                animationSpec = tween(durationMillis = 180),
+                                label = "mainTabCrossfade",
+                            ) { tab ->
+                                when (tab) {
+                                    BottomTab.HOME -> HomeScreen(
+                                        goals = goals,
+                                        transactions = transactions,
+                                        sortField = settings.sortField,
+                                        sortDirection = settings.sortDirection,
+                                        imageStorage = viewModel.repository.imageStorage,
+                                        onSelectSortField = viewModel::setSortField,
+                                        onSelectSortDirection = viewModel::setSortDirection,
+                                        onOpenGoal = { goalId ->
+                                            activeDetailGoalId = goalId
+                                        },
+                                        onQuickDeposit = { item ->
+                                            quickDepositGoal = item
+                                        },
+                                        onCreateGoal = {
+                                            formEditGoalId = null
+                                            formVisible = true
+                                        },
+                                        onOpenSettings = {
+                                            showSettings = true
+                                        },
+                                    )
 
-                                BottomTab.CALENDAR -> CalendarScreen(
-                                    goals = goals,
-                                    transactions = transactions,
-                                    onOpenGoal = { goalId ->
-                                        activeDetailGoalId = goalId
-                                    },
-                                )
+                                    BottomTab.CALENDAR -> CalendarScreen(
+                                        goals = goals,
+                                        transactions = transactions,
+                                        onOpenGoal = { goalId ->
+                                            activeDetailGoalId = goalId
+                                        },
+                                    )
 
-                                BottomTab.REMINDERS -> RemindersScreen(
-                                    reminders = reminders,
-                                    goals = goals,
-                                    notificationAllowed = notificationAllowed,
-                                    exactAlarmAllowed = exactAlarmAllowed,
-                                    onRequestNotificationPermission = onRequestNotificationPermission,
-                                    onRequestExactAlarmPermission = onRequestExactAlarmPermission,
-                                    onSaveReminder = viewModel::saveReminder,
-                                    onToggleReminder = viewModel::toggleReminder,
-                                    onDeleteReminder = viewModel::deleteReminder,
-                                )
+                                    BottomTab.REMINDERS -> RemindersScreen(
+                                        reminders = reminders,
+                                        goals = goals,
+                                        notificationAllowed = notificationAllowed,
+                                        exactAlarmAllowed = exactAlarmAllowed,
+                                        onRequestNotificationPermission = onRequestNotificationPermission,
+                                        onRequestExactAlarmPermission = onRequestExactAlarmPermission,
+                                        onSaveReminder = viewModel::saveReminder,
+                                        onToggleReminder = viewModel::toggleReminder,
+                                        onDeleteReminder = viewModel::deleteReminder,
+                                    )
+                                }
                             }
                         }
                     }

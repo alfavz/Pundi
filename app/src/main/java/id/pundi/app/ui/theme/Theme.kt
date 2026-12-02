@@ -84,6 +84,7 @@ data class PundiExtraColors(
     val cardBorder: Color,
     val softTrack: Color,
     val warmGold: Color,
+    val warmGoldSoft: Color,
     val sageBannerBg: Color,
     val isDark: Boolean,
 ) {
@@ -134,6 +135,7 @@ private val LightExtra = PundiExtraColors(
     cardBorder = Color(0xFFE4DFD4),
     softTrack = Color(0xFFE5E6DF),
     warmGold = Color(0xFFB5892D),
+    warmGoldSoft = Color(0xFFFBF2DB),
     sageBannerBg = Color(0xFFEBF2EC),
     isDark = false,
 )
@@ -144,6 +146,7 @@ private val DarkExtra = PundiExtraColors(
     cardBorder = Color(0xFF2F332E),
     softTrack = Color(0xFF2D322E),
     warmGold = Color(0xFFD9B45B),
+    warmGoldSoft = Color(0xFF332A16),
     sageBannerBg = Color(0xFF203329),
     isDark = true,
 )
