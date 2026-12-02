@@ -9,11 +9,20 @@ Catatan celengan pribadi yang simpel buat Android dan Windows. Semua data disimp
 
 ## Preview Tampilan
 
-Tampilan di browser interaktif (bisa ganti mode Desktop/Mobile dan Tema Terang/Gelap):
+Mau coba klik langsung tanpa instal? Buka [Live Interactive Preview](https://alfavz.github.io/pundi/demo.html).
 
-| Windows Desktop (`.exe`) | Android Mobile (`.apk`) |
+### Windows Desktop (`.exe`)
+
+| Tema Terang (Beranda) | Tema Gelap (Pengaturan & Sync) |
 | --- | --- |
-| ![Preview Desktop](docs/preview-desktop.svg) | ![Preview Mobile](docs/preview-mobile.svg) |
+| ![Windows Light](docs/screenshots/desktop-light.png) | ![Windows Dark](docs/screenshots/desktop-dark.png) |
+
+### Android Mobile (`.apk`)
+
+<p>
+  <img src="docs/screenshots/mobile-light.jpg" alt="Android Light" width="270" />
+  <img src="docs/screenshots/mobile-dark.jpg" alt="Android Dark" width="270" />
+</p>
 
 ## Fitur Utama
 
