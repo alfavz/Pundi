@@ -72,6 +72,8 @@ func main() {
 		select {}
 	}
 	defer w.Destroy()
+	wc := attachCustomWindow(w, st.Snapshot().Settings.ThemeMode == "DARK")
+	srv.SetWindowController(wc)
 	w.SetSize(1120, 740, webview2.HintNone)
 	w.Navigate(url)
 	w.Run()

@@ -20,12 +20,26 @@ import (
 	psync "id.pundi.desktop/internal/sync"
 )
 
+// WindowController handles native frameless window actions on desktop.
+type WindowController interface {
+	Minimize()
+	ToggleMaximize()
+	Close()
+	StartDrag()
+	SetTheme(dark bool)
+}
+
 type Server struct {
-	store *store.Store
-	coord *psync.Coordinator
-	uiFS  fs.FS
-	token string
-	mux   *http.ServeMux
+	store   *store.Store
+	coord   *psync.Coordinator
+	uiFS    fs.FS
+	token   string
+	mux     *http.ServeMux
+	winCtrl WindowController
+}
+
+func (s *Server) SetWindowController(wc WindowController) {
+	s.winCtrl = wc
 }
 
 func New(st *store.Store, coord *psync.Coordinator, uiFS fs.FS) (*Server, error) {
@@ -70,6 +84,10 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/api/export/pdf", s.withAuth(s.handleExportPDF, false))
 	s.mux.HandleFunc("/api/backup/export", s.withAuth(s.handleBackupExport, false))
 	s.mux.HandleFunc("/api/backup/restore", s.withAuth(s.handleBackupRestore, true))
+	s.mux.HandleFunc("/api/window/minimize", s.withAuth(s.handleWindowAction("minimize"), true))
+	s.mux.HandleFunc("/api/window/maximize", s.withAuth(s.handleWindowAction("maximize"), true))
+	s.mux.HandleFunc("/api/window/close", s.withAuth(s.handleWindowAction("close"), true))
+	s.mux.HandleFunc("/api/window/drag", s.withAuth(s.handleWindowAction("drag"), true))
 }
 
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
@@ -360,7 +378,32 @@ func (s *Server) handlePreferences(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if s.winCtrl != nil && body.ThemeMode != "" {
+		s.winCtrl.SetTheme(body.ThemeMode == "DARK")
+	}
 	writeJSON(w, http.StatusOK, s.buildStatePayload())
+}
+
+func (s *Server) handleWindowAction(action string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
+			return
+		}
+		if s.winCtrl != nil {
+			switch action {
+			case "minimize":
+				s.winCtrl.Minimize()
+			case "maximize":
+				s.winCtrl.ToggleMaximize()
+			case "close":
+				s.winCtrl.Close()
+			case "drag":
+				s.winCtrl.StartDrag()
+			}
+		}
+		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+	}
 }
 
 func (s *Server) handleSyncConnect(w http.ResponseWriter, r *http.Request) {

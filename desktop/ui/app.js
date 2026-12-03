@@ -1238,5 +1238,20 @@
     render();
   };
 
+  const titlebar = document.getElementById("window-titlebar");
+  if (titlebar) {
+    titlebar.addEventListener("mousedown", (e) => {
+      if (e.button !== 0 || e.target.closest("[data-no-drag]")) return;
+      if (e.detail === 2) {
+        api("/api/window/maximize", { method: "POST" }).catch(() => {});
+        return;
+      }
+      api("/api/window/drag", { method: "POST" }).catch(() => {});
+    });
+  }
+  document.getElementById("win-min-btn")?.addEventListener("click", () => api("/api/window/minimize", { method: "POST" }).catch(() => {}));
+  document.getElementById("win-max-btn")?.addEventListener("click", () => api("/api/window/maximize", { method: "POST" }).catch(() => {}));
+  document.getElementById("win-close-btn")?.addEventListener("click", () => api("/api/window/close", { method: "POST" }).catch(() => {}));
+
   refreshState().catch((e) => toast(e.message, true));
 })();
