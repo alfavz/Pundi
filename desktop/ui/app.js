@@ -555,7 +555,7 @@
       } catch (e) { toast(e.message, true); }
     };
     root.querySelector("#btn-delete-goal").onclick = async () => {
-      if (!confirm(`Hapus celengan "${g.name}" beserta riwayat transaksinya?`)) return;
+      if (!(await confirmDialog("Hapus Celengan", `Hapus celengan "${g.name}" beserta seluruh riwayat transaksinya?`, "Hapus"))) return;
       try {
         applyState(await api(`/api/goals/${encodeURIComponent(g.id)}`, { method: "DELETE" }));
         route = "home";
@@ -570,7 +570,7 @@
     });
     root.querySelectorAll("[data-del-tx]").forEach((btn) => {
       btn.onclick = async () => {
-        if (!confirm("Hapus transaksi ini?")) return;
+        if (!(await confirmDialog("Hapus Transaksi", "Hapus transaksi ini dari riwayat celengan?", "Hapus"))) return;
         try {
           applyState(await api(`/api/transactions/${encodeURIComponent(btn.dataset.delTx)}`, { method: "DELETE" }));
           toast("Transaksi dihapus");
@@ -731,7 +731,7 @@
     });
     root.querySelectorAll("[data-del-rem]").forEach((btn) => {
       btn.onclick = async () => {
-        if (!confirm("Hapus pengingat ini?")) return;
+        if (!(await confirmDialog("Hapus Pengingat", "Hapus pengingat ini dari daftar jadwal?", "Hapus"))) return;
         try {
           applyState(await api(`/api/reminders/${encodeURIComponent(btn.dataset.delRem)}`, { method: "DELETE" }));
           toast("Pengingat dihapus");
@@ -827,7 +827,7 @@
     const discBtn = root.querySelector("#btn-drive-disconnect");
     if (discBtn) {
       discBtn.onclick = async () => {
-        if (!confirm("Putuskan sambungan Google Drive? Data lokal tetap aman.")) return;
+        if (!(await confirmDialog("Putuskan Google Drive", "Putuskan sambungan Google Drive? Data lokal di komputer tetap aman.", "Putuskan"))) return;
         applyState(await api("/api/sync/disconnect", { method: "POST", body: {} }));
         toast("Google Drive diputuskan");
       };
@@ -879,6 +879,36 @@
     const backdrop = document.getElementById("modal-root");
     backdrop.classList.add("hidden");
     backdrop.innerHTML = "";
+  }
+
+  function confirmDialog(title, message, confirmLabel = "Hapus") {
+    return new Promise((resolve) => {
+      const backdrop = document.getElementById("modal-root");
+      let settled = false;
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        document.removeEventListener("keydown", onKey);
+        closeModal();
+        resolve(ok);
+      };
+      const onKey = (e) => { if (e.key === "Escape") finish(false); };
+      document.addEventListener("keydown", onKey);
+      backdrop.innerHTML = `
+        <div class="modal-panel" style="max-width:420px">
+          <h3 class="modal-title">${esc(title)}</h3>
+          <p style="margin:0 0 18px;color:var(--text-muted);font-size:13.5px;line-height:1.5">${esc(message)}</p>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" id="confirm-no">Batal</button>
+            <button type="button" class="btn btn-danger" id="confirm-yes">${esc(confirmLabel)}</button>
+          </div>
+        </div>
+      `;
+      backdrop.classList.remove("hidden");
+      backdrop.onclick = (e) => { if (e.target === backdrop) finish(false); };
+      document.getElementById("confirm-no").onclick = () => finish(false);
+      document.getElementById("confirm-yes").onclick = () => finish(true);
+    });
   }
 
   async function compressImageToJpegDataUrl(file) {
