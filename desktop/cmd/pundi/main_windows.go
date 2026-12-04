@@ -18,6 +18,7 @@ import (
 )
 
 func main() {
+	enableDPIAwareness()
 	dataDir, err := store.DefaultDataDir()
 	if err != nil {
 		showError("Pundi Error", fmt.Sprintf("Gagal menentukan folder data: %v", err))
